@@ -167,7 +167,20 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
 .rp .neg{color:var(--out)}
 .rp ul{margin:2px 0 0;padding-left:20px}
 .rp-sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px;break-inside:avoid}
-.rp-sig div{border-top:1px solid #444;padding-top:4px;text-align:center;font-size:.85rem}
+.rp-sig{gap:28px;margin-top:24px}
+.rp-sig .sgi{height:72px;display:flex;align-items:flex-end;justify-content:center}
+.rp-sig .sgi svg{width:100%;height:100%;display:block}
+.rp-sig .sgl{border-top:1px solid #444;padding-top:4px;text-align:center;font-size:.85rem}
+.svsign{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+#dlgSign{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0}
+#dlgSign[open]{display:flex;flex-direction:column}
+#dlgSign h2{margin:0;padding:12px 16px 4px;font-size:1.1rem}
+#dlgSign .err{padding:0 16px}
+#dlgSign .actions{margin:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+#sgPad{flex:1 1 0;min-height:0;position:relative;margin:4px 12px;border:1px solid #b9c3c9;border-radius:10px;background:#fff;overflow:hidden}
+#sgPad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#sgPad{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sgPad::after{content:"";position:absolute;left:8%;right:8%;bottom:24%;border-bottom:1px dashed #b9c3c9;pointer-events:none}
 .rp-foot{margin-top:14px;color:var(--muted);font-size:.75rem;text-align:right}
 #printArea{display:none}
 @page{size:A4;margin:14mm}
@@ -179,12 +192,26 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
   body.printing-report .rp{font-size:12.5px}
   body.printing-report .rp tr{break-inside:avoid}
 }
+#gate{display:none;max-width:420px;margin:0 auto;padding:6vh 16px 24px}
+body.locked #gate{display:block}
+body.locked .wrap{display:none}
+#gate form,#gPick{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+#gate h1{margin:0 0 4px;font-size:1.5rem;text-align:center}
+#gate h2{margin:0 0 6px;font-size:1.15rem}
+#gate .note{margin:0 0 12px}
+#gate .fld{margin-bottom:12px}
+#gate input{width:100%;min-height:44px;padding:8px 10px;border:1px solid #b9c3c9;border-radius:8px;font:inherit}
+#gate .btn{width:100%;min-height:46px;margin-top:8px}
+#gate .btn[hidden]{display:none}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.92rem;color:var(--muted)}
+.urow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border-top:1px solid #eef0ee}
+.urow:first-child{border-top:0}
+.urow .acts{display:flex;gap:6px}
+.admenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.admenu .btn{min-height:48px}
 .withscan{display:flex;gap:6px}
 .withscan input{flex:1 1 0;min-width:0}
 .scanbtn{flex:none;min-height:42px;padding:0 12px;white-space:nowrap}
-.scanbox{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
-.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
-.scanframe{position:absolute;inset:20% 10%;border:3px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 #dlgScan{width:min(520px,94vw)}
 @media (max-width:860px){
   .finder{grid-template-columns:1fr}
@@ -198,23 +225,42 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
   .fgrid{grid-template-columns:1fr}
   .addrow{grid-template-columns:1fr}
 }
-@media screen and (max-width:700px){.rp-grid,.rp-grid3{grid-template-columns:1fr}}
+@media screen and (max-width:700px){.rp table{display:block;overflow-x:auto}.rp-grid,.rp-grid3{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media print{.tools,.finder,.hint,.ce,.foot,.tabs{display:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate">
+  <h1>ฐานข้อมูลอะไหล่</h1>
+  <p class="note" id="gMsg" role="alert" style="text-align:center"></p>
+  <form id="gForm" autocomplete="off">
+    <h2 id="gTitle"></h2>
+    <p class="note" id="gNote"></p>
+    <div class="fld" id="gUrlRow"><label for="gUrl">ที่อยู่เว็บแอป (ลงท้ายด้วย /exec)</label><input type="text" id="gUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
+    <div class="fld" id="gKeyRow"><label for="gKey">รหัสลับ (SECRET ใน Code.gs)</label><input type="password" id="gKey" autocomplete="off"></div>
+    <div class="fld"><label for="gName">ชื่อผู้ใช้</label><input type="text" id="gName" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><label for="gPw" id="gPwL">รหัสผ่าน</label><input type="password" id="gPw" autocomplete="new-password"></div>
+    <div class="fld" id="gPw2Row"><label for="gPw2">รหัสผ่านอีกครั้ง</label><input type="password" id="gPw2" autocomplete="new-password"></div>
+    <div class="err" id="gErr" role="alert"></div>
+    <button class="btn primary" id="gOk" type="submit"></button>
+    <button class="btn" id="gSwap" type="button"></button>
+    <button class="btn" id="gBackup" type="button">สำรองข้อมูลที่อยู่ในเครื่องนี้</button>
+  </form>
+  <div id="gPick" hidden>
+    <h2>Google Sheet ยังไม่มีข้อมูล</h2>
+    <p class="note" id="gPickInfo"></p>
+    <button class="btn primary" id="gUse" type="button">ใช้ข้อมูลในเครื่องนี้เป็นข้อมูลกลาง</button>
+    <button class="btn" id="gBlank" type="button">เริ่มจากฐานข้อมูลว่าง (ดาวน์โหลดไฟล์สำรองให้ก่อน)</button>
+  </div>
+</div>
 <div class="wrap">
   <header class="top">
     <h1>ฐานข้อมูลอะไหล่</h1>
     <div class="tools">
       <button class="btn primary" id="btnAdd">+ เพิ่ม</button>
-      <button class="btn" id="btnCsv">ส่งออก Excel (CSV)</button>
-      <button class="btn" id="btnHistCsv">ส่งออกประวัติทั้งหมด</button>
-      <button class="btn" id="btnImpCsv">นำเข้า CSV</button>
-      <button class="btn" id="btnBackup">สำรองข้อมูล</button>
-      <button class="btn" id="btnRestore">กู้คืน</button>
-      <button class="btn" id="btnSync">ใช้หลายเครื่อง</button>
+      <button class="btn" id="btnAdmin">ผู้ดูแลระบบ</button>
+      <span class="who"><span id="whoTxt"></span><button class="btn" id="btnLogout">ออกจากระบบ</button></span>
     </div>
   </header>
 
@@ -227,7 +273,7 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
   <p class="hint" id="hint"></p>
 
   <div class="list" id="list"></div>
-  <div class="foot"><span id="count"></span><span id="saveNote">ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์นี้ · ควรกด “สำรองข้อมูล” เป็นระยะ</span><span id="syncNote" role="status"></span></div>
+  <div class="foot"><span id="count"></span><span id="saveNote">ข้อมูลใช้ร่วมกันผ่าน Google Sheet</span><span id="syncNote" role="status"></span></div>
 </div>
 
 <dialog id="dlgForm">
@@ -277,18 +323,49 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
 
 <dialog id="dlgSv"><div class="dlg" id="svBody"></div></dialog>
 
+<dialog id="dlgAdmin">
+  <div class="dlg">
+    <h2>ผู้ดูแลระบบ</h2>
+    <div class="admenu" id="adMenu">
+      <button class="btn primary" type="button" id="btnUsers">เพิ่ม / จัดการผู้ใช้งาน</button>
+      <button class="btn" type="button" id="btnCsv">ส่งออก Excel (CSV)</button>
+      <button class="btn" type="button" id="btnHistCsv">ส่งออกประวัติทั้งหมด</button>
+      <button class="btn" type="button" id="btnImpCsv">นำเข้า CSV</button>
+      <button class="btn" type="button" id="btnBackup">สำรองข้อมูล</button>
+      <button class="btn" type="button" id="btnRestore">กู้คืน</button>
+      <button class="btn" type="button" id="btnSync">ใช้หลายเครื่อง</button>
+    </div>
+    <div class="actions"><button class="btn" id="adClose" type="button">ปิด</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgUsers">
+  <div class="dlg">
+    <h2>ผู้ใช้งาน</h2>
+    <div class="fgrid">
+      <div class="full"><h3 id="usHead"></h3></div>
+      <div><label for="usName">ชื่อผู้ใช้ *</label><input type="text" id="usName" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div><label for="usRole">สิทธิ์</label><select id="usRole"><option value="tech">ช่างทั่วไป</option><option value="admin">ผู้ดูแลระบบ</option></select></div>
+      <div class="full"><label for="usPw" id="usPwL"></label><input type="text" id="usPw" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </div>
+    <div class="err" id="usErr" role="alert"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="usSave" type="button"></button><button class="btn" id="usNew" type="button">ยกเลิกการแก้ไข</button></div>
+    <h3 style="margin-top:18px">รายชื่อผู้ใช้งาน</h3>
+    <div class="logbox" id="usList"></div>
+    <p class="note">ลบผู้ใช้หรือเปลี่ยนรหัสผ่านแล้ว เครื่องที่ผู้ใช้นั้นเข้าไว้จะถูกออกจากระบบเมื่อต่ออินเทอร์เน็ต</p>
+    <div class="actions"><button class="btn" id="usClose" type="button">ปิด</button></div>
+  </div>
+</dialog>
+
 <dialog id="dlgSync">
   <div class="dlg">
     <h2>ใช้ข้อมูลร่วมกันหลายเครื่อง (Google Sheet)</h2>
-    <div class="fgrid">
-      <div class="full"><label for="syUrl">ที่อยู่เว็บแอป (ลงท้ายด้วย /exec)</label><input type="text" id="syUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
-      <div class="full"><label for="syKey">รหัสลับ (ตรงกับ SECRET ในสคริปต์)</label><input type="password" id="syKey" autocomplete="off"></div>
-    </div>
-    <p class="note">ตั้งค่าครั้งเดียวต่อเครื่อง ดูขั้นตอนในไฟล์ วิธีตั้งค่า.md</p>
+    <label for="syUrl">ที่อยู่เว็บแอปที่เชื่อมต่ออยู่</label><input type="text" id="syUrl" readonly style="width:100%;min-height:42px;padding:8px 10px;border:1px solid #b9c3c9;border-radius:8px;font:inherit">
+    <p class="note" style="margin-top:8px">เครื่องใหม่: เปิดโปรแกรม ใส่ที่อยู่นี้ แล้วให้ผู้ดูแลระบบเข้าสู่ระบบครั้งแรก หลังจากนั้นช่างใช้ชื่อของตัวเองเข้าได้</p>
     <div class="err" id="syErr" role="alert"></div>
     <div class="actions">
-      <button class="btn danger" id="syOff" type="button">เลิกเชื่อมต่อ</button>
-      <div class="r"><button class="btn" id="syClose" type="button">ปิด</button><button class="btn primary" id="syOk" type="button">เชื่อมต่อ</button></div>
+      <button class="btn danger" id="syOff" type="button">เลิกเชื่อมต่อเครื่องนี้</button>
+      <div class="r"><button class="btn" id="syCopy" type="button">คัดลอกที่อยู่</button><button class="btn" id="syClose" type="button">ปิด</button></div>
     </div>
   </div>
 </dialog>
@@ -311,7 +388,7 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
       </div>
       <div class="full" id="smNew" style="display:none">
         <div class="fgrid">
-          <div><label for="smNCode">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="smNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="smNCode" aria-label="สแกนบาร์โค้ด/QR ด้วยกล้อง" title="สแกนด้วยกล้อง">📷 สแกน</button></div></div>
+          <div><label for="smNCode">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="smNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="smNCode" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>
           <div><label for="smNModel">รุ่นเครื่อง</label><input type="text" id="smNModel" autocomplete="off"></div>
           <div class="full"><label for="smNSite">สถานที่ติดตั้ง</label><input type="text" id="smNSite" autocomplete="off"></div>
         </div>
@@ -341,7 +418,7 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
       </div>
       <div class="full" id="spNew" style="display:none">
         <label for="spNCode">รหัสอะไหล่ใหม่ *</label>
-        <div class="withscan"><input type="text" id="spNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="spNCode" aria-label="สแกนบาร์โค้ด/QR ด้วยกล้อง" title="สแกนด้วยกล้อง">📷 สแกน</button></div>
+        <div class="withscan"><input type="text" id="spNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="spNCode" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div>
         <p class="note" id="spNType"></p>
       </div>
       <div class="full"><label for="spFault">อาการเสียของอะไหล่ตัวเก่า (ถ้าไม่ได้เสียให้เว้นว่าง)</label><input type="text" id="spFault" autocomplete="off" placeholder="เช่น เสียงดัง คลอน รั่วซึม"></div>
@@ -351,16 +428,23 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
   </div>
 </dialog>
 
+<dialog id="dlgSign">
+  <h2 id="sgTitle"></h2>
+  <p class="note" style="margin:0;padding:0 16px">ใช้นิ้วเขียนลายเซ็นในกรอบ</p>
+  <div id="sgPad"><canvas id="sgCv"></canvas></div>
+  <div class="err" id="sgErr" role="alert"></div>
+  <div class="actions"><button class="btn" id="sgCancel" type="button">ยกเลิก</button><div class="r"><button class="btn" id="sgClear" type="button">ล้าง</button><button class="btn primary" id="sgOk" type="button">ตกลง</button></div></div>
+</dialog>
+
 <div id="printArea" aria-hidden="true"></div>
 
 <dialog id="dlgScan">
   <div class="dlg">
     <h2>สแกนบาร์โค้ด / QR</h2>
-    <div class="scanbox"><video id="scanVideo" playsinline muted></video><div class="scanframe"></div></div>
-    <p class="note" id="scanMsg" role="status" style="margin-top:8px"></p>
+    <p class="note" id="scanMsg" role="status"></p>
     <div class="actions">
       <button class="btn" id="scanCancel" type="button">ปิด</button>
-      <div class="r"><button class="btn" id="scanCam" type="button">ถ่ายรูป</button><button class="btn" id="scanPick" type="button">เลือกรูป</button></div>
+      <div class="r"><button class="btn primary" id="scanCam" type="button">📷 ถ่ายรูป</button><button class="btn" id="scanPick" type="button">เลือกรูป</button></div>
     </div>
   </div>
 </dialog>
@@ -390,7 +474,7 @@ function normalize(d){var o=emptyDb();Object.keys(o).forEach(function(k){o[k]=Ar
 function persist(){saveLocal();scheduleSync()}
 function saveLocal(){
   try{localStorage.setItem(KEY,JSON.stringify(db))}
-  catch(e){memStore=JSON.stringify(db);$("saveNote").textContent="เบราว์เซอร์ไม่อนุญาตให้บันทึกอัตโนมัติ — กรุณากด “สำรองข้อมูล” ก่อนปิดหน้านี้"}
+  catch(e){memStore=JSON.stringify(db);$("saveNote").textContent="เบราว์เซอร์ไม่อนุญาตให้บันทึกอัตโนมัติ — กรุณากด “ผู้ดูแลระบบ → สำรองข้อมูล” ก่อนปิดหน้านี้"}
 }
 function loadRaw(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -424,35 +508,6 @@ function migrate(d){
 }
 
 /* ---------- sample data ---------- */
-function sample(){
-  var D=86400000, now=Date.now(), ago=function(d){return now-d*D};
-  var d=emptyDb();
-  var cs=["บริษัท สยามฟู้ด จำกัด","โรงพยาบาลบางละมุง","โรงแรมอันดามันบีช"].map(function(n){var c={id:uid(),name:n};d.customers.push(c);return c});
-  var ps={};
-  [["BRG-6204","ลูกปืน"],["BRG-6305","ลูกปืน"],["SEAL-35527","ซีล"],["BLT-A45","สายพาน"],["BLT-B62","สายพาน"],["FUS-10A","ไฟฟ้า"],
-   ["REL-12V","ไฟฟ้า"],["PMP-SEAL-20","ปั๊ม"],["FLT-AIR-01","ไส้กรอง"],["MTR-1HP","มอเตอร์"]].forEach(function(r){
-    var p={id:uid(),code:r[0],type:r[1]};d.parts.push(p);ps[r[0]]=p});
-  var ms={};
-  [["CP-001","นิคมอมตะซิตี้ ชลบุรี","Compressor C-75"],["CP-002","นิคมอมตะซิตี้ ชลบุรี","Compressor C-75"],["CNV-101","โรงงาน 2 ศรีราชา","Conveyor CV-200"],["PMP-A1","บางละมุง พัทยา","Pump PX-30"],["PMP-A2","บางละมุง พัทยา","Pump PX-30"],["CH-01","หาดป่าตอง ภูเก็ต","Chiller CH-120"]].forEach(function(r){
-    var m={id:uid(),code:r[0],model:r[2],site:r[1]};d.machines.push(m);ms[r[0]]=m});
-  function mc(m,ci,f,t){d.mc.push({id:uid(),machineId:ms[m].id,customerId:cs[ci].id,from:f,to:t})}
-  function mp(p,m,f,t){d.mp.push({id:uid(),machineId:ms[m].id,partId:ps[p].id,from:f,to:t})}
-  mc("CP-001",0,ago(300),null);mc("CP-002",0,ago(300),null);mc("CNV-101",0,ago(200),null);
-  mc("PMP-A2",0,ago(400),ago(120));mc("PMP-A2",1,ago(120),null);mc("PMP-A1",1,ago(150),null);mc("CH-01",2,ago(90),null);
-  mp("BLT-A45","CP-002",ago(250),ago(60));mp("BLT-A45","CP-001",ago(60),null);
-  mp("BRG-6204","CP-001",ago(280),ago(45));mp("BRG-6204","CP-002",ago(45),null);
-  mp("BRG-6305","CP-001",ago(100),null);mp("FLT-AIR-01","CP-001",ago(100),null);mp("FUS-10A","CP-002",ago(100),null);
-  mp("SEAL-35527","CNV-101",ago(180),null);mp("MTR-1HP","PMP-A1",ago(140),null);mp("PMP-SEAL-20","PMP-A1",ago(140),null);
-  mp("REL-12V","CH-01",ago(80),null);mp("BLT-B62","CH-01",ago(80),null);
-  [[ago(280),1200],[ago(150),1850],[ago(20),2400]].forEach(function(r){d.meters.push({id:uid(),partId:ps["BRG-6204"].id,value:r[1],note:"",ts:r[0]})});
-  [[ago(60),310],[ago(10),350]].forEach(function(r){d.meters.push({id:uid(),partId:ps["BLT-A45"].id,value:r[1],note:"ชั่วโมงใช้งาน",ts:r[0]})});
-  d.faults.push({id:uid(),partId:ps["BRG-6305"].id,text:"มีเสียงดังขณะหมุน",ts:ago(30)});
-  d.faults.push({id:uid(),partId:ps["BRG-6305"].id,text:"ความร้อนสูงผิดปกติ",ts:ago(5)});
-  d.faults.push({id:uid(),partId:ps["BRG-6204"].id,text:"คลอน ไม่แน่น",ts:ago(46)});
-  [[0,"HP 305 ดำ",4],[0,"HP 305 สี",2],[1,"Epson T664 ดำ",6],[1,"Epson T664 สี",0],[2,"Canon GI-790 ดำ",3]].forEach(function(r){d.inks.push({id:uid(),customerId:cs[r[0]].id,model:r[1],qty:r[2]})});
-  return d;
-}
-
 /* ---------- lookups ---------- */
 var L={};
 function build(){
@@ -621,6 +676,7 @@ function renderFilter(){
   }else{f.style.display="none";$("finder").classList.add("one")}
 }
 function render(){
+  if(document.body.classList.contains("locked")) return;
   build(); renderTabs(); renderFilter();
   $("q").placeholder=META[tab].ph; $("hint").textContent=META[tab].hint; $("btnAdd").textContent=META[tab].add;
   var box=$("list"), list, total, html="";
@@ -739,7 +795,7 @@ function openForm(kind,id){
         :'<div class="full"><p class="note">บันทึกลูกค้าก่อน แล้วจึงเพิ่มหมึกสำรองได้</p></div>');
   }else if(kind==="part"){
     var mo=db.machines.slice().sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(m){return '<option value="'+m.id+'">'+esc(machLabel(m))+'</option>'}).join("");
-    body='<div><label for="ff1">รหัสอะไหล่ *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR ด้วยกล้อง" title="สแกนด้วยกล้อง">📷 สแกน</button></div></div>'+
+    body='<div><label for="ff1">รหัสอะไหล่ *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>'+
       '<div><label for="ff2">ประเภทอะไหล่</label><input type="text" id="ff2" list="typeList" autocomplete="off"></div>'+
       '<div class="full"><label for="ff4">ติดตั้งอยู่ที่เครื่อง</label><select id="ff4"><option value="">— ยังไม่ได้ติดตั้ง —</option>'+mo+'</select><p class="note">อะไหล่ 1 ตัวติดตั้งได้ครั้งละ 1 เครื่อง ถ้าเปลี่ยนเครื่อง ระบบจะเก็บประวัติเครื่องเดิมไว้</p></div>'+
       (id?
@@ -754,11 +810,12 @@ function openForm(kind,id){
       return {id:p.id,label:p.code+(p.type?" · "+p.type:"")+other};
     });
     var co=db.customers.slice().sort(function(a,b){return cmpTh(a.name,b.name)}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
-    body='<div><label for="ff1">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR ด้วยกล้อง" title="สแกนด้วยกล้อง">📷 สแกน</button></div></div>'+
+    body='<div><label for="ff1">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>'+
       '<div><label for="ff5">รุ่นเครื่อง</label><input type="text" id="ff5" autocomplete="off"></div>'+
       '<div class="full"><label for="ff2">สถานที่ติดตั้ง</label><input type="text" id="ff2" autocomplete="off"></div>'+
       '<div class="full"><label for="ff3">ลูกค้า</label><select id="ff3"><option value="">— ยังไม่ระบุ —</option>'+co+'</select><p class="note">ถ้าเปลี่ยนลูกค้า ระบบจะเก็บประวัติลูกค้าเดิมไว้</p></div>'+
       pickerHtml("pk","อะไหล่ที่ใส่อยู่ในเครื่องนี้ตอนนี้",po)+
+      (id?'<div class="full"><p class="note">ติ๊กอะไหล่ตัวใหม่ได้เลย ถ้ามีตัวเดิมประเภทเดียวกันใส่อยู่ ระบบจะถอดตัวเดิมให้และให้กรอกอาการเสีย</p></div>':"")+
       (id?'<div class="full"><h3>ประวัติลูกค้าของเครื่อง</h3><div class="logbox" id="hCust"></div></div><div class="full"><h3>ประวัติอะไหล่ที่เคยใส่</h3><div class="logbox" id="hPart"></div></div><div class="full"><h3>ประวัติการบริการ</h3><div class="logbox" id="hSv"></div></div>':"");
   }
   $("formBody").innerHTML=body;
@@ -810,7 +867,16 @@ function delInk(id){
   if(!confirm("ลบหมึกรุ่น “"+i.model+"” ออกจากรายการหมึกสำรอง?")) return;
   db.inks=db.inks.filter(function(x){return x.id!==id});persist();fillHistories();render();toast("ลบแล้ว");
 }
-var swap=null;
+var swap=null, swapQueue=[];
+/* เปลี่ยนหลายตัวในครั้งเดียว: ถามอาการเสียทีละตัว ปิดหน้าต่างแล้วค่อยเปิดตัวถัดไป */
+function nextSwap(){
+  var ctx=swapQueue.shift(); if(!ctx) return;
+  if(!ctx.single){
+    ctx.cands=ctx.cands.filter(function(id){return db.mp.some(function(e){return e.partId===id&&e.machineId===ctx.machineId&&e.to==null})});
+    if(!ctx.cands.length){nextSwap();return}
+  }
+  openSwap(ctx);
+}
 function openSwap(ctx){
   build(); swap=ctx;
   var nm=L.part[ctx.newId], mm=L.mach[ctx.machineId]; if(!nm||!mm) return;
@@ -862,16 +928,19 @@ function askDelete(kind,id){
 function confirmDelete(){
   if($("pwIn").value!==DEL_PASS){$("pwErr").textContent="รหัสผ่านไม่ถูกต้อง";$("pwIn").select();return}
   var c=delCtx; if(!c) return;
-  if(c.kind==="meter") db.meters=db.meters.filter(function(x){return x.id!==c.id});
+  var whole=c.kind==="cust"||c.kind==="part"||c.kind==="mach";
+  if(whole) deleteItem(c.kind,c.id);
+  else if(c.kind==="meter") db.meters=db.meters.filter(function(x){return x.id!==c.id});
   else if(c.kind==="report") db.reports=db.reports.filter(function(x){return x.id!==c.id});
   else db.faults=db.faults.filter(function(x){return x.id!==c.id});
   persist(); $("dlgPass").close(); delCtx=null;
   if(c.kind==="report"&&$("dlgSv").open) $("dlgSv").close();
+  if(whole&&$("dlgForm").open) $("dlgForm").close();
   if(editing&&editing.kind==="part"&&editing.id&&$("dlgForm").open) fillHistories();
   render(); toast("ลบแล้ว");
 }
 function saveForm(){
-  var k=editing.kind, id=editing.id, v1=$("ff1").value.trim(), err="", now=Date.now(), swapCtx=null;
+  var k=editing.kind, id=editing.id, v1=$("ff1").value.trim(), err="", now=Date.now(), swaps=[];
   if(!v1){$("formErr").textContent=k==="cust"?"กรุณากรอกชื่อลูกค้า":"กรุณากรอกรหัส";return}
   build();
   var same=function(a,b){return String(a).toLowerCase()===String(b).toLowerCase()};
@@ -892,9 +961,9 @@ function saveForm(){
       if(cands.length===1){
         setPartMachine(cands[0].id,null,now);
         if(mval!=null) db.meters.push({id:uid(),partId:cands[0].id,value:mval,note:"ถอดเปลี่ยนเป็น "+p.code,ts:now});
-        swapCtx={newId:p.id,machineId:target,single:true,oldId:cands[0].id,meter:mval};
+        swaps.push({newId:p.id,machineId:target,single:true,oldId:cands[0].id,meter:mval});
       }else if(cands.length>1){
-        swapCtx={newId:p.id,machineId:target,single:false,cands:cands.map(function(o){return o.id}),meter:mval};
+        swaps.push({newId:p.id,machineId:target,single:false,cands:cands.map(function(o){return o.id}),meter:mval});
       }
     }
   }else{
@@ -907,34 +976,55 @@ function saveForm(){
       var had=m?curParts(m).map(function(p){return p.id}):[];
       if(m){m.code=v1;m.site=site;m.model=model}else{m={id:uid(),code:v1,model:model,site:site};db.machines.push(m)}
       setMachineCustomer(m.id,$("ff3").value||null,now);
-      picked.forEach(function(pid){setPartMachine(pid,m.id,now)});
       had.forEach(function(pid){if(!picked.has(pid))setPartMachine(pid,null,now)});
+      /* กฎเดียวกับหน้าอะไหล่: ตัวที่ติ๊กเพิ่มแทนตัวเดิมประเภทเดียวกันที่ใส่อยู่ก่อน (ตัวที่ติ๊กเพิ่มพร้อมกันไม่แทนกันเอง) */
+      var stay=had.filter(function(pid){return picked.has(pid)}), tyOf=function(pid){return String(L.part[pid].type||"").trim().toLowerCase()};
+      picked.forEach(function(pid){
+        if(had.indexOf(pid)>-1||!L.part[pid]) return;
+        setPartMachine(pid,m.id,now);
+        var ty=tyOf(pid), lm=g(L.metByPart,pid)[0], mval=lm?lm.value:null;
+        var cands=ty?stay.filter(function(o){return tyOf(o)===ty}):[];
+        if(cands.length===1){
+          setPartMachine(cands[0],null,now); stay.splice(stay.indexOf(cands[0]),1);
+          if(mval!=null) db.meters.push({id:uid(),partId:cands[0],value:mval,note:"ถอดเปลี่ยนเป็น "+L.part[pid].code,ts:now});
+          swaps.push({newId:pid,machineId:m.id,single:true,oldId:cands[0],meter:mval});
+        }else if(cands.length>1){
+          swaps.push({newId:pid,machineId:m.id,single:false,cands:cands,meter:mval});
+        }
+      });
     }
   }
   if(err){$("formErr").textContent=err;return}
   persist(); $("dlgForm").close(); render(); toast("บันทึกแล้ว");
-  if(swapCtx) openSwap(swapCtx);
+  swapQueue=swaps; nextSwap();
 }
-function deleteItem(){
+/* ลบลูกค้า/อะไหล่/เครื่องทั้งรายการ: ประวัติที่ผูกอยู่หายไปด้วย จึงต้องใส่รหัสผ่าน */
+function askDeleteItem(){
   var k=editing.kind, id=editing.id; build();
+  var x={cust:L.cust,part:L.part,mach:L.mach}[k][id]; if(!x) return;
+  delCtx={kind:k,id:id};
+  $("pwInfo").textContent=(k==="cust"?"ลบลูกค้า “"+x.name+"” — ประวัติการใช้เครื่องและรายการหมึกสำรองของลูกค้ารายนี้จะถูกลบด้วย (ตัวเครื่องไม่ถูกลบ)":
+    k==="part"?"ลบอะไหล่ “"+x.code+"” — ประวัติการติดตั้ง เลขมิเตอร์ และอาการเสียของอะไหล่ตัวนี้จะถูกลบด้วย":
+    "ลบเครื่อง “"+x.code+"” — ประวัติลูกค้าและประวัติอะไหล่ของเครื่องนี้จะถูกลบด้วย (ตัวอะไหล่ไม่ถูกลบ)")+
+    " และกู้คืนไม่ได้"+(syncCfg()?" · เครื่องอื่นที่ใช้ข้อมูลร่วมกันจะถูกลบตาม":"");
+  $("pwIn").value=""; $("pwErr").textContent="";
+  $("dlgPass").showModal(); $("pwIn").focus();
+}
+function deleteItem(k,id){
   if(k==="cust"){
-    if(!confirm("ลบลูกค้า “"+L.cust[id].name+"” ?\nประวัติการใช้เครื่องและรายการหมึกสำรองของลูกค้ารายนี้จะถูกลบด้วย (ตัวเครื่องไม่ถูกลบ)")) return;
     db.mc=db.mc.filter(function(e){return e.customerId!==id});
     db.inks=db.inks.filter(function(e){return e.customerId!==id});
     db.customers=db.customers.filter(function(x){return x.id!==id});
   }else if(k==="part"){
-    if(!confirm("ลบอะไหล่ “"+L.part[id].code+"” ?\nประวัติการติดตั้ง เลขมิเตอร์ และอาการเสียของอะไหล่ตัวนี้จะถูกลบด้วย")) return;
     db.mp=db.mp.filter(function(e){return e.partId!==id});
     db.meters=db.meters.filter(function(e){return e.partId!==id});
     db.faults=db.faults.filter(function(e){return e.partId!==id});
     db.parts=db.parts.filter(function(x){return x.id!==id});
   }else{
-    if(!confirm("ลบเครื่อง “"+L.mach[id].code+"” ?\nประวัติลูกค้าและประวัติอะไหล่ของเครื่องนี้จะถูกลบด้วย (ตัวอะไหล่ไม่ถูกลบ)")) return;
     db.mc=db.mc.filter(function(e){return e.machineId!==id});
     db.mp=db.mp.filter(function(e){return e.machineId!==id});
     db.machines=db.machines.filter(function(x){return x.id!==id});
   }
-  persist(); $("dlgForm").close(); render(); toast("ลบแล้ว");
 }
 
 /* ---------- files ---------- */
@@ -1055,7 +1145,7 @@ $("list").addEventListener("dblclick",function(e){
 });
 $("btnAdd").onclick=function(){if(tab==="svc")openSv();else openForm(tab)};
 $("btnSave").onclick=saveForm;
-$("btnDel").onclick=deleteItem;
+$("btnDel").onclick=askDeleteItem;
 $("btnCancel").onclick=function(){$("dlgForm").close()};
 $("formBody").addEventListener("click",function(e){var b=e.target.closest("button[data-del]");if(!b)return;var a=b.dataset.del.split(":");askDelete(a[0],a[1])});
 $("pwOk").onclick=confirmDelete;
@@ -1063,6 +1153,7 @@ $("pwCancel").onclick=function(){delCtx=null;$("dlgPass").close()};
 $("dlgPass").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();confirmDelete()}});
 $("btnSwapSave").onclick=saveSwap;
 $("btnSwapSkip").onclick=skipSwap;
+$("dlgSwap").addEventListener("close",nextSwap);
 $("dlgSwap").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="radio"){e.preventDefault();saveSwap()}});
 $("formBody").addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.inkq)setInkQty(t.dataset.inkq,t.value)});
 $("formBody").addEventListener("click",function(e){var b=e.target.closest("button[data-inkdel]");if(b)delInk(b.dataset.inkdel)});
@@ -1141,13 +1232,20 @@ function drawSvMach(){
   if($("svMach")) $("svMach").onchange=function(){syncSv();sv.machineId=sv.origMachineId=this.value;sv.swaps={};build();drawSvMach();drawSvParts()};
 }
 function svRows(){
+  var A=numOrNull(sv.meter), sub=function(b){return A!=null&&b!=null?A-b:null};
+  if(sv.locked) return (sv.snap.rows||[]).map(function(x,i){
+    var o=x.replaced, pt=function(y,k){return {id:k,code:y.code,type:y.type}};
+    if(!o) return {part:pt(x,""),meter:x.meter,meterTs:x.meterTs,result:sub(x.meter)};
+    return {part:pt(x,""),isNew:true,meter:A,meterTs:null,result:A!=null?0:null,replaced:{part:pt(o,"r"+i),meter:o.meter,meterTs:o.meterTs,result:sub(o.meter),fault:sv.faults["r"+i].trim()}};
+  });
   var m=L.mach[sv.machineId]; if(!m) return null;
-  var A=numOrNull(sv.meter);
-  return curParts(m).sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(p){
-    var lm=g(L.metByPart,p.id)[0], sw=sv.swaps[p.id];
+  var ps=curParts(m);
+  if(sv.edit) ps=ps.filter(function(p){return sv.newIds.indexOf(p.id)<0}).concat(sv.oldIds.map(function(o){return L.part[o]}).filter(Boolean));
+  return ps.sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(p){
+    var lm=g(L.metByPart,p.id).filter(function(e){return !sv.edit||e.ts<sv.ts})[0], sw=sv.swaps[p.id];
     var old={part:p,meter:lm?lm.value:null,meterTs:lm?lm.ts:null,result:null};
     if(A!=null&&old.meter!=null) old.result=A-old.meter;
-    if(sw&&L.part[sw.newId]){old.fault=sw.fault||"";return {part:L.part[sw.newId],isNew:true,meter:A,meterTs:null,result:A!=null?0:null,replaced:old}}
+    if(sw&&L.part[sw.newId]){old.fault=(sw.fault||"").trim();return {part:L.part[sw.newId],isNew:true,meter:A,meterTs:null,result:A!=null?0:null,replaced:old}}
     return old;
   });
 }
@@ -1162,12 +1260,13 @@ function drawSvParts(){
   if(!rows.length){box.innerHTML='<p class="note">เครื่องนี้ยังไม่มีอะไหล่ที่ติดตั้งอยู่</p>';return}
   box.innerHTML=(A==null?'<p class="note">กรอกเลขมิเตอร์ของการบริการ (ช่องด้านบน) เพื่อคำนวณผลลัพธ์</p>':"")+rows.map(function(r){
     var p=r.part;
-    var btn=r.isNew?'<button class="btn small" type="button" data-svundo="'+r.replaced.part.id+'">ยกเลิกการเปลี่ยน</button>':'<button class="btn small" type="button" data-svsw="'+p.id+'">เปลี่ยนอะไหล่</button>';
+    var btn=sv.locked?'':r.isNew?'<button class="btn small" type="button" data-svundo="'+r.replaced.part.id+'">ยกเลิกการเปลี่ยน</button>':'<button class="btn small" type="button" data-svsw="'+p.id+'">เปลี่ยนอะไหล่</button>';
     var info=r.isNew?'ติดตั้งใหม่ในรายงานนี้ ณ มิเตอร์ '+(A!=null?esc(fnum(A)):'—')
       :(r.meter!=null?'มิเตอร์ที่ติดตั้งล่าสุด: <b>'+esc(fnum(r.meter))+'</b> · '+esc(fdt(r.meterTs)):'ยังไม่มีเลขมิเตอร์ของอะไหล่ตัวนี้');
     var old=r.isNew?'<div class="oldline">ตัวเก่า: <b>'+esc(r.replaced.part.code)+'</b> ('+esc(r.replaced.part.type||"-")+') · '+
       (r.replaced.meter!=null?'มิเตอร์ '+esc(fnum(r.replaced.meter)):'ไม่มีเลขมิเตอร์')+(r.replaced.result!=null?' · ใช้งานมา <b>'+esc(fnum(r.replaced.result))+'</b>':'')+
-      (r.replaced.fault?' · อาการเสีย: '+esc(r.replaced.fault):'')+' · จะถูกถอดออก (เปลี่ยนเป็น “ยังไม่ได้ติดตั้ง”)</div>':'';
+      (r.replaced.fault?' · อาการเสีย: '+esc(r.replaced.fault):'')+' · จะถูกถอดออก (เปลี่ยนเป็น “ยังไม่ได้ติดตั้ง”)</div>'+
+      (sv.edit?'<label style="margin-top:8px">อาการเสียของ '+esc(r.replaced.part.code)+'<input type="text" autocomplete="off" data-svfault="'+r.replaced.part.id+'" value="'+esc(r.replaced.fault||"")+'"></label>':''):'';
     return '<div class="prow'+(r.isNew?' new':'')+'"><div class="top"><div><b>'+esc(p.code)+'</b> <span class="sub">'+esc(p.type||"")+'</span>'+(r.isNew?' <span class="tag-new">เปลี่ยนใหม่</span>':'')+'</div><div>'+btn+'</div></div>'+
       '<div class="sub" style="margin-bottom:6px">'+info+'</div>'+eqHtml(A,r.meter,r.result)+old+'</div>';
   }).join("");
@@ -1187,7 +1286,15 @@ function buildSnap(){
   return {customer:{name:c?c.name:"",inks:c?g(L.inkByCust,c.id).map(function(i){return {model:i.model,qty:i.qty}}):[]},
     machine:mk(m),machineFrom:mk(om),machineChanged:changed,meter:numOrNull(sv.meter),note:(sv.note||"").trim(),rows:rows};
 }
-function reportHtml(code,ts,s){
+var SIGN_WHO={prov:"ผู้ให้บริการ",recv:"ผู้รับบริการ"};
+function signHtml(who,sg){
+  var ok=sg&&/^[ML\d .-]+$/.test(sg.d||"")&&Array.isArray(sg.box)&&sg.box.length===4;
+  return '<div><div class="sgi">'+(ok?'<svg viewBox="'+sg.box.map(Number).join(" ")+'" preserveAspectRatio="xMidYMax meet" role="img" aria-label="ลายเซ็น'+SIGN_WHO[who]+'"><path d="'+sg.d+'" fill="none" stroke="#12263a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>':'')+
+    '</div><div class="sgl">'+SIGN_WHO[who]+'<br>'+(ok?'วันที่ '+esc(new Date(sg.ts).toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"}))+' เวลา '+esc(new Date(sg.ts).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}))+' น.':'วันที่ ......../......../........')+'</div></div>';
+}
+/* x = รายงานที่บันทึกแล้ว (มี signs, editedAt) หรือไม่ส่งมาเมื่อเป็นฉบับร่าง */
+function reportHtml(code,ts,s,x){
+  var signs=x&&x.signs||{};
   var m=s.machine||{code:"",model:"",site:""}, A=s.meter;
   function f3(k,v){return '<div class="rp-f"><small>'+k+'</small><div>'+v+'</div></div>'}
   function cell(v){return v==null?'-':esc(fnum(v))}
@@ -1203,7 +1310,7 @@ function reportHtml(code,ts,s){
   else if(s.machineChanged) ch.push('กำหนดเครื่อง <b>'+esc(m.code)+'</b> ให้ลูกค้ารายนี้');
   s.rows.forEach(function(r){if(r.replaced) ch.push('เปลี่ยนอะไหล่: <b>'+esc(r.replaced.code)+'</b> &rarr; <b>'+esc(r.code)+'</b> (ติดตั้ง ณ มิเตอร์ '+cell(A)+')')});
   return '<div class="rp">'+
-    '<div class="rp-head"><div><div class="rp-title">รายงานการบริการ</div><div class="rp-sub">SERVICE REPORT</div></div><div class="rp-code">'+esc(code)+'<small>วันที่ '+esc(fdt(ts))+'</small></div></div>'+
+    '<div class="rp-head"><div><div class="rp-title">รายงานการบริการ</div><div class="rp-sub">SERVICE REPORT</div></div><div class="rp-code">'+esc(code)+'<small>วันที่ '+esc(fdt(ts))+(x&&x.editedAt?'<br>แก้ไขล่าสุด '+esc(fdt(x.editedAt)):'')+'</small></div></div>'+
     '<div class="rp-grid3">'+
       '<div class="rp-box"><h4>ลูกค้า</h4>'+f3("ชื่อลูกค้า",esc(s.customer.name)||'-')+f3("หมึกสำรอง",inks)+'</div>'+
       '<div class="rp-box"><h4>เครื่อง</h4>'+f3("รหัสเครื่อง",esc(m.code)||'-')+f3("รุ่นเครื่อง",esc(m.model)||'-')+f3("สถานที่ติดตั้ง",esc(m.site)||'-')+'</div>'+
@@ -1213,11 +1320,11 @@ function reportHtml(code,ts,s){
     '<table><thead><tr><th style="width:34px">#</th><th>รหัสอะไหล่</th><th>ประเภท</th><th class="n">มิเตอร์อะไหล่ (B)</th><th class="n">มิเตอร์บริการ (A)</th><th class="n">ผลลัพธ์ (A − B)</th><th>สถานะ</th></tr></thead><tbody>'+
       (trs||'<tr><td colspan="7" style="text-align:center;color:#777">เครื่องนี้ไม่มีอะไหล่ที่ติดตั้งอยู่</td></tr>')+'</tbody></table>'+
     '<div class="rp-box"><h4>การเปลี่ยนแปลงในการบริการครั้งนี้</h4>'+(ch.length?'<ul>'+ch.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>':'<div>ไม่มีการเปลี่ยนเครื่องหรืออะไหล่</div>')+'</div>'+
-    '<div class="rp-sig"><div>ผู้ให้บริการ &nbsp; วันที่ ......../......../........</div><div>ผู้รับบริการ &nbsp; วันที่ ......../......../........</div></div>'+
+    '<div class="rp-sig">'+signHtml("prov",signs.prov)+signHtml("recv",signs.recv)+'</div>'+
     '<div class="rp-foot">'+esc(code)+' · พิมพ์เมื่อ '+esc(fdt(Date.now()))+'</div></div>';
 }
-function printReport(code,ts,snap){
-  $("printArea").innerHTML=reportHtml(code,ts,snap);
+function printReport(code,ts,snap,x){
+  $("printArea").innerHTML=reportHtml(code,ts,snap,x);
   document.body.classList.add("printing-report"); document.title=code;
   window.print();
 }
@@ -1229,26 +1336,36 @@ function printDraft(){
 }
 
 /* save */
+function applySwaps(A,ts){
+  Object.keys(sv.swaps).forEach(function(oldId){
+    var sw=sv.swaps[oldId], np=L.part[sw.newId];
+    setPartMachine(oldId,null,ts); setPartMachine(sw.newId,sv.machineId,ts);
+    db.meters.push({id:uid(),partId:sw.newId,value:A,note:"ติดตั้งในรายงาน "+sv.code,ts:ts});
+    db.meters.push({id:uid(),partId:oldId,value:A,note:"ถอดเปลี่ยนเป็น "+np.code+" ("+sv.code+")",ts:ts});
+    if((sw.fault||"").trim()) db.faults.push({id:uid(),partId:oldId,text:sw.fault.trim(),ts:ts});
+  });
+}
+/* อะไหล่ที่ใช้เป็นตัวใหม่ได้: ยังว่างอยู่ (ตอนแก้ไขรายงาน นับตัวที่รายงานนี้ใส่ไว้ว่าว่าง และต้องว่างมาตั้งแต่วันที่ของรายงาน) */
+function svFree(pid){
+  if(!L.part[pid]) return false;
+  if(!sv.edit) return !L.mpCur[pid];
+  if(sv.newIds.indexOf(pid)>-1) return true;
+  return sv.oldIds.indexOf(pid)<0&&!L.mpCur[pid]&&!db.mp.some(function(e){return e.partId===pid&&e.to>sv.ts});
+}
 function saveSv(){
   syncSv(); build();
   var A=numOrNull(sv.meter), err="";
   if(!sv.customerId) err="กรุณาเลือกลูกค้า";
   else if(!sv.machineId) err="กรุณาเลือกเครื่อง";
   else if(A==null||A<0) err="กรุณากรอกเลขมิเตอร์ของการบริการ (ตัวเลขไม่ติดลบ)";
-  else if(Object.keys(sv.swaps).some(function(o){return L.mpCur[sv.swaps[o].newId]})) err="อะไหล่ตัวใหม่ที่เลือกถูกติดตั้งที่อื่นไปแล้ว กรุณาเลือกใหม่";
+  else if(Object.keys(sv.swaps).some(function(o){return !svFree(sv.swaps[o].newId)})) err="อะไหล่ตัวใหม่ที่เลือกถูกติดตั้งที่อื่นไปแล้ว กรุณาเลือกใหม่";
   if(err){$("svErr").textContent=err;return}
   var now=Date.now(), snap=buildSnap(); snap.ts=now;
   if(sv.machineId!==sv.origMachineId){
     if(sv.origMachineId) setMachineCustomer(sv.origMachineId,null,now);
     setMachineCustomer(sv.machineId,sv.customerId,now);
   }
-  Object.keys(sv.swaps).forEach(function(oldId){
-    var sw=sv.swaps[oldId], np=L.part[sw.newId];
-    setPartMachine(oldId,null,now); setPartMachine(sw.newId,sv.machineId,now);
-    db.meters.push({id:uid(),partId:sw.newId,value:A,note:"ติดตั้งในรายงาน "+sv.code,ts:now});
-    db.meters.push({id:uid(),partId:oldId,value:A,note:"ถอดเปลี่ยนเป็น "+np.code+" ("+sv.code+")",ts:now});
-    if(sw.fault) db.faults.push({id:uid(),partId:oldId,text:sw.fault,ts:now});
-  });
+  applySwaps(A,now);
   var rep={id:uid(),code:sv.code,ts:now,customerId:sv.customerId,machineId:sv.machineId,meter:A,note:(sv.note||"").trim(),snap:snap};
   db.reports.push(rep);
   db.svSeq=Math.max(db.svSeq||0,parseInt(sv.code.replace(/\D/g,""),10)||0);
@@ -1258,13 +1375,142 @@ function saveSv(){
 function openSvView(id){
   var r=db.reports.find(function(x){return x.id===id}); if(!r) return;
   sv=null;
-  $("svBody").innerHTML='<div class="svviewbar note">รายงานที่บันทึกแล้ว (แก้ไขไม่ได้) · ข้อมูลในรายงานเป็นภาพ ณ วันที่บันทึก</div>'+reportHtml(r.code,r.ts,r.snap)+
-    '<div class="actions"><button class="btn danger" id="svvDel" type="button">ลบรายงาน</button><div class="r"><button class="btn" id="svvClose" type="button">ปิด</button><button class="btn primary" id="svvPdf" type="button">ส่งออก PDF (A4)</button></div></div>';
+  var sg=r.signs||{}, sb=function(w){return '<button class="btn'+(sg[w]?'':' primary')+'" type="button" data-sign="'+w+'">'+(sg[w]?'เซ็นใหม่: ':'เพิ่มลายเซ็น')+SIGN_WHO[w]+'</button>'};
+  $("svBody").innerHTML='<div class="svviewbar note">รายงานที่บันทึกแล้ว · ข้อมูลในรายงานเป็นภาพ ณ วันที่บันทึก</div>'+reportHtml(r.code,r.ts,r.snap,r)+
+    '<div class="svsign">'+sb("prov")+sb("recv")+'</div>'+
+    '<div class="actions"><button class="btn danger" id="svvDel" type="button">ลบรายงาน</button><div class="r"><button class="btn" id="svvClose" type="button">ปิด</button><button class="btn" id="svvEdit" type="button">แก้ไขรายงาน</button><button class="btn primary" id="svvPdf" type="button">ส่งออก PDF (A4)</button></div></div>';
   $("svvClose").onclick=function(){$("dlgSv").close()};
-  $("svvPdf").onclick=function(){printReport(r.code,r.ts,r.snap)};
+  $("svvPdf").onclick=function(){printReport(r.code,r.ts,r.snap,r)};
   $("svvDel").onclick=function(){askDelete("report",r.id)};
+  $("svvEdit").onclick=function(){openSvEdit(r.id)};
+  $("svBody").querySelectorAll("[data-sign]").forEach(function(b){b.onclick=function(){openSign(r.id,b.dataset.sign)}});
   if(!$("dlgSv").open) $("dlgSv").showModal();
 }
+
+/* ---- แก้ไขรายงานที่บันทึกแล้ว ----
+   แก้การเปลี่ยนอะไหล่ได้เฉพาะเมื่อยังไม่มีอะไรเกิดขึ้นกับเครื่องนี้หลังรายงาน (ย้อนแล้วทำใหม่ด้วยวันเวลาเดิมได้ตรง)
+   ไม่เช่นนั้น locked = แก้ได้แค่มิเตอร์ หมายเหตุ และอาการเสีย */
+function svPlan(r){
+  build();
+  var ins=db.mp.filter(function(e){return e.machineId===r.machineId&&e.from===r.ts}), outs=db.mp.filter(function(e){return e.machineId===r.machineId&&e.to===r.ts});
+  var reps=(r.snap.rows||[]).filter(function(x){return x.replaced}), m=L.mach[r.machineId], cu=m&&curCust(m), swaps={}, used={};
+  var byCode=function(list,code){return list.find(function(e){return !used[e.id]&&L.part[e.partId]&&lc(L.part[e.partId].code,code)})};
+  var ok=!!m&&!!cu&&cu.id===r.customerId&&ins.length===reps.length&&outs.length===reps.length&&
+    ins.every(function(e){return e.to==null})&&
+    !db.reports.some(function(x){return x.id!==r.id&&x.machineId===r.machineId&&x.ts>r.ts})&&
+    !db.mp.some(function(e){return e.machineId===r.machineId&&(e.from>r.ts||(e.to!=null&&e.to>r.ts))})&&
+    !outs.some(function(o){return db.mp.some(function(e){return e.partId===o.partId&&e.from>r.ts})});
+  if(ok) reps.forEach(function(x){
+    var n=byCode(ins,x.code), o=byCode(outs,x.replaced.code); if(!n||!o){ok=false;return}
+    used[n.id]=used[o.id]=1;
+    var f=db.faults.find(function(e){return e.partId===o.partId&&e.ts===r.ts});
+    swaps[o.partId]={newId:n.partId,fault:f?f.text:""};
+  });
+  return {ok:ok,swaps:swaps,ins:ins,outs:outs};
+}
+function openSvEdit(id){
+  var r=db.reports.find(function(x){return x.id===id}); if(!r) return;
+  var p=svPlan(r), old=Object.keys(p.swaps);
+  sv={edit:r.id,ts:r.ts,code:r.code,customerId:r.customerId,machineId:r.machineId,origMachineId:r.machineId,meter:String(r.meter),note:r.note||"",
+    locked:!p.ok,snap:r.snap,faults:{},swaps:p.ok?p.swaps:{},oldIds:p.ok?old:[],newIds:p.ok?old.map(function(o){return p.swaps[o].newId}):[]};
+  (r.snap.rows||[]).forEach(function(x,i){if(x.replaced)sv.faults["r"+i]=x.replaced.fault||""});
+  var sn=r.snap, signed=r.signs&&(r.signs.prov||r.signs.recv);
+  $("svBody").innerHTML=
+    '<div class="svh"><div><h2 style="margin:0">แก้ไขรายงานการบริการ</h2><div class="note">วันที่ของรายงานคงเดิม และจะแสดงวันที่แก้ไขล่าสุดกำกับไว้</div></div><div class="strong">'+esc(r.code)+'</div></div>'+
+    (signed?'<div class="banner">รายงานนี้มีลายเซ็นแล้ว ลายเซ็นเดิมจะยังอยู่หลังแก้ไข ถ้าแก้ข้อมูลสำคัญควรให้เซ็นใหม่</div>':'')+
+    '<div class="svsec"><h3>1. ลูกค้าและเครื่อง</h3><div class="kv"><span>ลูกค้า</span><b>'+esc(sn.customer.name)+'</b></div><div class="kv"><span>เครื่อง</span><b>'+esc([sn.machine&&sn.machine.code,sn.machine&&sn.machine.model,sn.machine&&sn.machine.site].filter(Boolean).join(" · "))+'</b></div><p class="note">ถ้าเลือกลูกค้าหรือเครื่องผิด ให้ลบรายงานแล้วสร้างใหม่</p></div>'+
+    '<div class="svsec"><h3>2. มิเตอร์และหมายเหตุ</h3><div class="fgrid"><div><label for="svMeter">เลขมิเตอร์เครื่อง ณ วันตรวจเช็ค *</label><input type="number" step="any" min="0" id="svMeter" inputmode="decimal"></div>'+
+      '<div class="full"><label for="svNote">หมายเหตุ / ผลการตรวจเช็ค</label><textarea id="svNote" rows="2"></textarea></div></div></div>'+
+    '<div class="svsec"><h3>3. อะไหล่ในเครื่อง</h3>'+(sv.locked?'<p class="note">เครื่องหรืออะไหล่มีการเปลี่ยนแปลงหลังรายงานนี้แล้ว จึงแก้รายการเปลี่ยนอะไหล่ไม่ได้ แต่แก้มิเตอร์ หมายเหตุ และอาการเสียได้</p>':'')+'<div id="svParts"></div></div>'+
+    '<div class="err" id="svErr" role="alert"></div>'+
+    '<div class="actions"><button class="btn" id="svClose" type="button">ยกเลิก</button><div class="r"><button class="btn primary" id="svSave" type="button">บันทึกการแก้ไข</button></div></div>';
+  $("svMeter").value=sv.meter; $("svNote").value=sv.note;
+  $("svMeter").oninput=function(){syncSv();drawSvParts()};
+  $("svNote").oninput=syncSv;
+  $("svClose").onclick=function(){openSvView(r.id)};
+  $("svSave").onclick=saveSvEdit;
+  drawSvParts();
+}
+function saveSvEdit(){
+  syncSv(); build();
+  var r=db.reports.find(function(x){return x.id===sv.edit}), A=numOrNull(sv.meter), err="", p=r&&svPlan(r);
+  if(!r) err="ไม่พบรายงานนี้แล้ว อาจถูกลบจากเครื่องอื่น";
+  else if(A==null||A<0) err="กรุณากรอกเลขมิเตอร์ของการบริการ (ตัวเลขไม่ติดลบ)";
+  else if(!sv.locked&&!p.ok) err="ข้อมูลเครื่องหรืออะไหล่เพิ่งเปลี่ยนจากที่อื่น กรุณากดยกเลิกแล้วเปิดแก้ไขใหม่";
+  else if(Object.keys(sv.swaps).some(function(o){return !svFree(sv.swaps[o].newId)})) err="อะไหล่ตัวใหม่ที่เลือกถูกติดตั้งที่อื่นไปแล้ว กรุณาเลือกใหม่";
+  if(err){$("svErr").textContent=err;return}
+  var ts=r.ts, was=r.snap, snap=buildSnap();
+  ["customer","machine","machineFrom","machineChanged"].forEach(function(k){snap[k]=was[k]}); snap.ts=ts;
+  var mine=function(e){return e.ts===ts&&String(e.note||"").indexOf(r.code)>-1};
+  if(sv.locked){
+    db.meters.forEach(function(e){if(mine(e)) e.value=A});
+    snap.rows.forEach(function(x,i){
+      var o=x.replaced, bf=o&&(was.rows[i].replaced.fault||""); if(!o||o.fault===bf) return;
+      var pt=db.parts.find(function(q){return lc(q.code,o.code)&&db.meters.some(function(e){return e.partId===q.id&&mine(e)})}); if(!pt) return;
+      db.faults=db.faults.filter(function(e){return !(e.partId===pt.id&&e.ts===ts)});
+      if(o.fault) db.faults.push({id:uid(),partId:pt.id,text:o.fault,ts:ts});
+    });
+  }else{
+    var drop={}; p.ins.forEach(function(e){drop[e.id]=1});
+    db.mp=db.mp.filter(function(e){return !drop[e.id]});
+    p.outs.forEach(function(e){e.to=null});
+    db.meters=db.meters.filter(function(e){return !mine(e)});
+    db.faults=db.faults.filter(function(e){return !(e.ts===ts&&sv.oldIds.indexOf(e.partId)>-1)});
+    applySwaps(A,ts);
+  }
+  r.meter=A; r.note=snap.note; r.snap=snap; r.editedAt=Date.now();
+  persist(); render(); toast("แก้ไข "+r.code+" แล้ว");
+  openSvView(r.id);
+}
+
+/* ---- ลายเซ็น: เก็บเป็นเส้น (เล็กกว่ารูปมาก) จึงไม่ทำให้ข้อมูลที่ซิงก์บวม ---- */
+var sign=null;
+function openSign(id,who){
+  sign={id:id,who:who,strokes:[],cur:null};
+  $("sgTitle").textContent="ลายเซ็น"+SIGN_WHO[who]; $("sgErr").textContent="";
+  $("dlgSign").showModal(); signDraw();
+}
+function signDraw(){
+  if(!sign) return;
+  var cv=$("sgCv"), b=cv.getBoundingClientRect(), k=window.devicePixelRatio||1, w=Math.round(b.width*k), h=Math.round(b.height*k);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  var c=cv.getContext("2d"); c.setTransform(k,0,0,k,0,0); c.clearRect(0,0,b.width,b.height);
+  c.lineWidth=3; c.lineCap=c.lineJoin="round"; c.strokeStyle="#12263a";
+  sign.strokes.forEach(function(s){c.beginPath();c.moveTo(s[0][0],s[0][1]);s.forEach(function(p){c.lineTo(p[0],p[1])});c.stroke()});
+}
+function signPt(e){var b=$("sgCv").getBoundingClientRect();return [Math.round(e.clientX-b.left),Math.round(e.clientY-b.top)]}
+function signMove(e){
+  if(!sign||sign.cur!==e.pointerId) return;
+  var s=sign.strokes[sign.strokes.length-1], ev=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  (ev.length?ev:[e]).forEach(function(x){var p=signPt(x),l=s[s.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])>=3)s.push(p)});
+  signDraw();
+}
+function saveSign(){
+  if(!sign) return;
+  var r=db.reports.find(function(x){return x.id===sign.id}), xs=[], ys=[];
+  if(!r){$("sgErr").textContent="ไม่พบรายงานนี้แล้ว อาจถูกลบจากเครื่องอื่น";return}
+  sign.strokes.forEach(function(s){s.forEach(function(p){xs.push(p[0]);ys.push(p[1])})});
+  if(xs.length<4){$("sgErr").textContent="กรุณาเซ็นชื่อในกรอบก่อนกดตกลง";return}
+  var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+  var w=Math.max(x1-x0,160)+12, h=Math.max(y1-y0,60)+12; /* ขนาดขั้นต่ำ กันลายเซ็นเล็ก ๆ ถูกขยายจนผิดรูป */
+  r.signs=Object.assign({},r.signs);
+  r.signs[sign.who]={d:sign.strokes.map(function(s){return "M"+(s.length>1?s:[s[0],s[0]]).map(function(p){return p[0]+" "+p[1]}).join("L")}).join(""),
+    box:[Math.round((x0+x1-w)/2),Math.round((y0+y1-h)/2),w,h],ts:Date.now()};
+  var who=sign.who; sign=null;
+  persist(); $("dlgSign").close(); openSvView(r.id); toast("เพิ่มลายเซ็น"+SIGN_WHO[who]+"แล้ว");
+}
+$("sgCv").addEventListener("pointerdown",function(e){
+  if(!sign||sign.cur!=null||e.button) return;
+  e.preventDefault(); sign.cur=e.pointerId; try{this.setPointerCapture(e.pointerId)}catch(x){}
+  sign.strokes.push([signPt(e)]); $("sgErr").textContent=""; signDraw();
+});
+$("sgCv").addEventListener("pointermove",signMove);
+["pointerup","pointercancel"].forEach(function(n){$("sgCv").addEventListener(n,function(e){if(sign&&sign.cur===e.pointerId)sign.cur=null})});
+window.addEventListener("resize",signDraw);
+$("sgClear").onclick=function(){if(sign){sign.strokes=[];sign.cur=null;$("sgErr").textContent="";signDraw()}};
+$("sgCancel").onclick=function(){$("dlgSign").close()};
+$("sgOk").onclick=saveSign;
+$("dlgSign").addEventListener("close",function(){sign=null});
 function svHay(s,r){
   var sn=r.snap||{};
   s.push(r.code,r.note,sn.customer&&sn.customer.name);
@@ -1392,7 +1638,7 @@ function openSvPartDlg(oldId){
   var used={}; Object.keys(sv.swaps).forEach(function(k){used[sv.swaps[k].newId]=1});
   var tyOf=function(p){return String(p.type||"").toLowerCase()};
   spType=op.type||"";
-  spItems=db.parts.filter(function(p){return !L.mpCur[p.id]&&!used[p.id]&&p.id!==oldId&&tyOf(p)===tyOf(op)}).sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(p){
+  spItems=db.parts.filter(function(p){return svFree(p.id)&&!used[p.id]&&p.id!==oldId&&tyOf(p)===tyOf(op)}).sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(p){
     return {v:p.id,label:p.code,h:p.code.toLowerCase()};
   });
   $("spInfo").innerHTML='เปลี่ยนอะไหล่ <b>'+esc(op.code)+'</b> · แสดงเฉพาะอะไหล่ประเภท <b>'+esc(spType||"(ไม่ระบุประเภท)")+'</b> ที่ยังไม่ได้ติดตั้งในเครื่องใด';
@@ -1417,6 +1663,10 @@ function confirmSvPart(){
 }
 
 /* wiring for the new controls */
+$("svBody").addEventListener("input",function(e){
+  var k=e.target.dataset&&e.target.dataset.svfault; if(!k||!sv||!sv.edit) return;
+  if(sv.locked) sv.faults[k]=e.target.value; else if(sv.swaps[k]) sv.swaps[k].fault=e.target.value;
+});
 $("smQ").oninput=function(){fillSel($("smSel"),$("smCnt"),smItems,this.value)};
 $("spQ").oninput=function(){fillSel($("spSel"),$("spCnt"),spItems,this.value)};
 document.querySelectorAll('input[name="smMode"],input[name="spMode"]').forEach(function(r){r.onchange=function(){setSvMode(this.name.slice(0,2),this.value)}});
@@ -1435,66 +1685,72 @@ $("svBody").addEventListener("change",function(e){
 });
 
 /* ---------- barcode / QR scan ---------- */
-var scan={target:null,stream:null,timer:0,det:null,busy:false,reader:null,cv:null};
+var scan={target:null,det:null,qr:null,bar:null,cv:null};
 function scanMsg(t){$("scanMsg").textContent=t}
+/* ไม่เปิดกล้องเอง: ผู้ใช้กด "ถ่ายรูป" (แอปกล้องของเครื่อง) หรือ "เลือกรูป" แล้วโปรแกรมอ่านรหัสจากรูป */
 function openScan(inputId){
-  scan.target=inputId; scanMsg("กำลังเปิดกล้อง…");
+  scan.target=inputId; scanMsg("กด “ถ่ายรูป” เพื่อถ่ายบาร์โค้ดหรือ QR หรือ “เลือกรูป” จากรูปที่มีอยู่ · ถ่ายให้ใกล้ ชัด และเห็นรหัสครบ");
   if(!$("dlgScan").open) $("dlgScan").showModal();
-  startCam();
 }
-function stopCam(){
-  clearTimeout(scan.timer); scan.busy=false;
-  if(scan.stream){scan.stream.getTracks().forEach(function(t){t.stop()});scan.stream=null}
-  var v=$("scanVideo"); try{v.pause()}catch(e){} v.srcObject=null;
-}
-function closeScan(){stopCam();if($("dlgScan").open)$("dlgScan").close()}
-function startCam(){
-  var md=navigator.mediaDevices;
-  if(!md||!md.getUserMedia){scanMsg("เบราว์เซอร์นี้เปิดกล้องสดไม่ได้ — กดปุ่ม “ถ่ายรูป” หรือ “เลือกรูป” ด้านล่างแทน");return}
-  md.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false}).then(function(st){
-    if(!$("dlgScan").open){st.getTracks().forEach(function(t){t.stop()});return}
-    scan.stream=st; var v=$("scanVideo"); v.srcObject=st;
-    return v.play().then(function(){scanMsg("เล็งกล้องไปที่บาร์โค้ดหรือ QR ให้อยู่ในกรอบ");tick()});
-  }).catch(function(e){
-    scanMsg(e&&e.name==="NotAllowedError"?"ไม่ได้รับอนุญาตให้ใช้กล้อง — อนุญาตกล้องในเบราว์เซอร์ หรือกด “ถ่ายรูป” / “เลือกรูป” แทน":"เปิดกล้องสดไม่สำเร็จ — กด “ถ่ายรูป” หรือ “เลือกรูป” แทน");
-  });
-}
-function tick(){
-  if(!scan.stream) return;
-  var v=$("scanVideo");
-  if(v.readyState>=2&&!scan.busy&&v.videoWidth){
-    scan.busy=true;
-    decodeSource(v,v.videoWidth,v.videoHeight,false,900).then(function(code){
-      scan.busy=false; if(code) onScanned(code); else scan.timer=setTimeout(tick,150);
-    }).catch(function(){scan.busy=false;scan.timer=setTimeout(tick,250)});
-  }else scan.timer=setTimeout(tick,150);
-}
-function decodeSource(src,w,h,deep,max){
-  var viaZx=function(){return Promise.resolve(zxDecode(src,w,h,max))};
+function closeScan(){if($("dlgScan").open)$("dlgScan").close()}
+/* [ส่วนกลางของรูปที่ใช้, ด้านยาวสุดหลังย่อ, หมุน 90 องศา] */
+var ZX_QR=[[1,1600,0],[.6,1600,0],[.35,1400,0],[1,2600,0],[1,800,0]];
+var ZX_BAR=[[1,1600,0],[1,2000,0],[1,1300,0],[.6,1500,0],[.6,1100,0],[1,2500,0]];
+function decodeSource(src,w,h){
+  function step(list,fn,i){
+    if(i>=list.length) return null;
+    return new Promise(function(res){setTimeout(function(){res(fn(list[i],i===list.length-1))},0)}).then(function(v){return v||step(list,fn,i+1)});
+  }
+  function viaZx(){
+    if(!window.ZXing||!w||!h) return null;
+    return Promise.resolve(step(ZX_QR,function(o){return zxQr(zxGray(src,w,h,o))},0))
+      .then(function(v){return v||step(ZX_BAR,barVote(src,w,h,0),0)})
+      .then(function(v){return v||step(ZX_BAR,barVote(src,w,h,1),0)});
+  }
   if(typeof window.BarcodeDetector==="function"){
     try{scan.det=scan.det||new window.BarcodeDetector()}catch(e){scan.det=null}
-    if(scan.det) return scan.det.detect(src).then(function(r){var v=r&&r[0]&&r[0].rawValue;return v?String(v):(deep?viaZx():null)}).catch(viaZx);
+    if(scan.det) return scan.det.detect(src).then(function(r){var v=r&&r[0]&&r[0].rawValue;return v?String(v):null},function(){return null}).then(function(v){return v||viaZx()});
   }
-  return viaZx();
+  return Promise.resolve(viaZx());
 }
-function zxDecode(src,w,h,max){
-  if(!window.ZXing||!w||!h) return null;
-  var k=Math.min(1,(max||900)/Math.max(w,h)), cw=Math.max(1,Math.round(w*k)), ch=Math.max(1,Math.round(h*k));
-  var cv=scan.cv||(scan.cv=document.createElement("canvas")); cv.width=cw; cv.height=ch;
-  var ctx=cv.getContext("2d",{willReadFrequently:true}); ctx.drawImage(src,0,0,cw,ch);
-  var img=ctx.getImageData(0,0,cw,ch);
-  return zxFromRgba(img.data,cw,ch);
+function zxGray(src,w,h,o){
+  var sw=w*o[0], sh=h*o[0], k=Math.min(1,o[1]/Math.max(sw,sh)), cw=Math.max(1,Math.round(sw*k)), ch=Math.max(1,Math.round(sh*k));
+  var cv=scan.cv||(scan.cv=document.createElement("canvas")); cv.width=o[2]?ch:cw; cv.height=o[2]?cw:ch;
+  var ctx=cv.getContext("2d",{willReadFrequently:true}); ctx.imageSmoothingQuality="high";
+  if(o[2]){ctx.translate(ch,0);ctx.rotate(Math.PI/2)}
+  ctx.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,cw,ch);
+  var d=ctx.getImageData(0,0,cv.width,cv.height).data, l=new Uint8ClampedArray(cv.width*cv.height), i, j;
+  for(i=0,j=0;j<l.length;i+=4,j++) l[j]=(d[i]*306+d[i+1]*601+d[i+2]*117)>>10;
+  return {d:l,w:cv.width,h:cv.height};
 }
-function zxFromRgba(d,w,h){
-  var Z=window.ZXing, lum=new Uint8ClampedArray(w*h), i, j;
-  for(i=0,j=0;j<lum.length;i+=4,j++) lum[j]=(d[i]*306+d[i+1]*601+d[i+2]*117)>>10;
-  if(!scan.reader){var hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);scan.reader=new Z.MultiFormatReader();scan.reader.setHints(hints)}
-  function attempt(l){
-    try{return scan.reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.RGBLuminanceSource(l,w,h)))).getText()}catch(e){return null}
-  }
-  var r=attempt(lum); if(r) return r;
-  var inv=new Uint8ClampedArray(lum.length); for(j=0;j<lum.length;j++) inv[j]=255-lum[j];
-  return attempt(inv);
+function zxQr(im){
+  var Z=window.ZXing, F=Z.BarcodeFormat, inv=null;
+  if(!scan.qr){scan.qr=new Z.MultiFormatReader();scan.qr.setHints(new Map([[Z.DecodeHintType.TRY_HARDER,true],[Z.DecodeHintType.POSSIBLE_FORMATS,[F.QR_CODE,F.DATA_MATRIX]]]))}
+  function go(l,B){try{return scan.qr.decode(new Z.BinaryBitmap(new B(new Z.RGBLuminanceSource(l,im.w,im.h)))).getText()}catch(e){return null}}
+  return go(im.d,Z.GlobalHistogramBinarizer)||go(im.d,Z.HybridBinarizer)||(inv=im.d.map(function(v){return 255-v}),go(inv,Z.HybridBinarizer));
+}
+/* บาร์โค้ดแบบแท่งในรูปที่ไม่ชัดอาจอ่านเพี้ยนเป็นรหัสอื่นได้ จึงอ่านหลายแถวหลายขนาดแล้วนับคะแนน
+   เชื่อเมื่อเกือบทั้งหมด (90%) ได้รหัสเดียวกัน ถ้าขัดกันถือว่าอ่านไม่ได้ ให้ถ่ายใหม่ */
+function barVote(src,w,h,rot){
+  var Z=window.ZXing, votes={}, total=0, sizes=0;
+  if(!scan.bar) scan.bar=new Z.MultiFormatOneDReader(null);
+  return function(o,last){
+    var im=zxGray(src,w,h,[o[0],o[1],rot]), bm=new Z.BinaryBitmap(new Z.GlobalHistogramBinarizer(new Z.RGBLuminanceSource(im.d,im.w,im.h)));
+    var row=new Z.BitArray(im.w), hit={}, dy=Math.max(2,Math.round(im.h/160)), best="", y;
+    for(y=dy;y<im.h-1;y+=dy){
+      try{
+        row=bm.getBlackRow(y,row);
+        for(var back=0;back<2;back++){
+          try{var t=scan.bar.decodeRow(y,row,null).getText();if(t){hit[t]=(hit[t]||0)+1;break}}catch(e){}
+          row.reverse();
+        }
+      }catch(e){}
+    }
+    if(Object.keys(hit).length) sizes++;
+    Object.keys(hit).forEach(function(t){votes[t]=(votes[t]||0)+hit[t];total+=hit[t]});
+    Object.keys(votes).forEach(function(t){if(!best||votes[t]>votes[best])best=t});
+    return best&&votes[best]>=(last?4:12)&&votes[best]>=total*.9&&(last||sizes>2)?best:null;
+  };
 }
 function scanFileChosen(file){
   if(!file) return;
@@ -1505,7 +1761,7 @@ function scanFileChosen(file){
   });
   load.then(function(im){
     var w=im.width||im.naturalWidth, h=im.height||im.naturalHeight;
-    return decodeSource(im,w,h,true,1600).then(function(code){
+    return decodeSource(im,w,h).then(function(code){
       if(im.close) try{im.close()}catch(e){}
       if(code) onScanned(code); else scanMsg("อ่านรหัสจากรูปไม่ได้ — ลองถ่ายใหม่ให้ใกล้ขึ้น ชัดขึ้น และมีแสงพอ");
     });
@@ -1517,7 +1773,7 @@ function onScanned(code){
   closeScan();
   if(el){el.value=code;el.dispatchEvent(new Event("input",{bubbles:true}))}
   if(navigator.vibrate){try{navigator.vibrate(60)}catch(e){}}
-  toast("สแกนได้: "+code);
+  toast("สแกนได้: "+code+" · ตรวจให้ตรงกับป้าย");
   if(scan.target==="ff1"&&editing&&$("dlgForm").open){
     var list=editing.kind==="part"?db.parts:editing.kind==="mach"?db.machines:null;
     if(list&&list.some(function(x){return x.id!==editing.id&&String(x.code).toLowerCase()===code.toLowerCase()}))
@@ -1526,7 +1782,6 @@ function onScanned(code){
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-scan]");if(b)openScan(b.dataset.scan)});
 $("scanCancel").onclick=closeScan;
-$("dlgScan").addEventListener("close",stopCam);
 $("scanCam").onclick=function(){$("scanFileCam").click()};
 $("scanPick").onclick=function(){$("scanFilePick").click()};
 $("scanFileCam").onchange=function(){var f=this.files&&this.files[0];this.value="";scanFileChosen(f)};
@@ -1534,18 +1789,27 @@ $("scanFilePick").onchange=function(){var f=this.files&&this.files[0];this.value
 
 /* ---------- sync with Google Sheet (see Code.gs) ---------- */
 var SYNC="spareparts.sync", syncBusy=false, syncTimer=0;
-/* cfg = {url,key,rev,base} ; base = ข้อมูลล่าสุดที่ตรงกับใน Sheet ใช้ดูว่าเครื่องนี้แก้อะไรไปบ้าง */
+/* cfg = {url,dev,token,me,rev,base} ; dev = เครื่องนี้ผู้ดูแลเคยตั้งค่าแล้ว, token/me = ผู้ใช้ที่เข้าอยู่ (ไม่มี = ต้อง login) ; base = ข้อมูลล่าสุดที่ตรงกับใน Sheet ใช้ดูว่าเครื่องนี้แก้อะไรไปบ้าง */
 function syncCfg(){return loadRaw(SYNC)}
+function session(){var c=syncCfg();return c&&c.token&&c.me?c:null}
 function saveCfg(c){localStorage.setItem(SYNC,JSON.stringify(c))}
 function syncNote(t){$("syncNote").textContent=t}
-function scheduleSync(){if(!syncCfg())return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
+function scheduleSync(){if(!session())return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
 function call(c,body){
   var ctl=new AbortController(), t=setTimeout(function(){ctl.abort()},30000);
-  body.key=c.key;
+  body.v=2; body.token=c.token;
   /* ส่งเป็น text/plain เพื่อไม่ให้เบราว์เซอร์ถามสิทธิ์ข้ามโดเมนก่อน ซึ่ง Apps Script ไม่รองรับ */
   return fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ctl.signal})
     .then(function(r){return r.json()})
-    .then(function(r){clearTimeout(t);if(r.error){var e=new Error(r.error);e.server=true;throw e}return r},function(e){clearTimeout(t);throw e});
+    .then(function(r){
+      clearTimeout(t);
+      if(r.error||r.v!==2){
+        var e=new Error(r.v===2?r.error:"Code.gs ใน Google Sheet ยังเป็นรุ่นเก่า กรุณาอัปตาม วิธีตั้งค่า.md"); e.server=true; e.code=r.code;
+        var now=syncCfg(); if(r.code==="auth"&&now&&c.token&&now.token===c.token) lockApp(r.error);
+        throw e;
+      }
+      if(r.me&&c.token) sameMe(c,r.me);
+      return r},function(e){clearTimeout(t);throw e});
 }
 /* รวมสามทาง: รายการที่เครื่องนี้แก้ (ต่างจาก base) ใช้ของเครื่องนี้ นอกนั้นใช้ของ Sheet */
 function merge(base,local,remote){
@@ -1585,9 +1849,9 @@ function repair(base){
   });
 }
 function sync(){
-  var c=syncCfg(); if(!c||syncBusy) return;
+  var c=session(); if(!c||syncBusy) return;
   syncBusy=true; var again=false;
-  var stale=function(){var n=syncCfg();return !n||n.url!==c.url||n.rev!==c.rev}; /* เลิกเชื่อมต่อ หรือแท็บอื่นซิงก์ไปก่อน */
+  var stale=function(){var n=syncCfg();return !n||n.url!==c.url||n.rev!==c.rev||n.token!==c.token}; /* เลิกเชื่อมต่อ หรือแท็บอื่นซิงก์ไปก่อน */
   syncNote("กำลังซิงก์…");
   call(c,{action:"pull",rev:c.rev}).then(function(r){
     if(stale()) return;
@@ -1595,14 +1859,14 @@ function sync(){
       if(document.querySelector("dialog[open]")){syncNote("มีข้อมูลใหม่จากเครื่องอื่น จะอัปเดตเมื่อปิดหน้าต่าง");return}
       var remote=r.data?normalize(JSON.parse(r.data)):emptyDb(), base=c.base?JSON.parse(c.base):emptyDb();
       db=merge(base,db,remote); repair(base);
-      c.rev=r.rev; c.base=JSON.stringify(remote); saveCfg(c); saveLocal(); render();
+      c.rev=r.rev; c.base=JSON.stringify(remote); keepMe(c); saveCfg(c); saveLocal(); render();
     }
     var sent=JSON.stringify(normalize(db));
     if(sent===c.base){done();return}
     return call(c,{action:"push",rev:c.rev,data:sent}).then(function(p){
       if(stale()) return;
       if(p.conflict){again=true;return}
-      c.rev=p.rev; c.base=sent; saveCfg(c); done();
+      c.rev=p.rev; c.base=sent; keepMe(c); saveCfg(c); done();
       if(JSON.stringify(normalize(db))!==sent) again=true;
     });
   }).catch(function(e){
@@ -1611,56 +1875,193 @@ function sync(){
   function done(){syncNote("ซิงก์แล้ว "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}))}
 }
 function openSyncDlg(){
-  var c=syncCfg();
-  $("syUrl").value=c?c.url:""; $("syKey").value=c?c.key:""; $("syErr").textContent="";
-  $("syOff").style.display=c?"":"none"; $("dlgSync").showModal();
-}
-function connectSync(){
-  var url=$("syUrl").value.trim(), key=$("syKey").value, c=syncCfg(), err=$("syErr");
-  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){err.textContent="ที่อยู่ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec";return}
-  if(!key){err.textContent="กรุณากรอกรหัสลับ";return}
-  if(c&&c.url===url){c.key=key;saveCfg(c);$("dlgSync").close();sync();return}
-  err.textContent=""; $("syOk").disabled=true;
-  call({url:url,key:key},{action:"pull",rev:-1}).then(function(r){
-    var n={url:url,key:key,rev:r.rev,base:""};
-    if(r.rev===0){
-      if(!confirm("Sheet ยังว่าง จะอัปโหลดข้อมูลในเครื่องนี้ ("+db.customers.length+" ลูกค้า, "+db.parts.length+" อะไหล่, "+db.machines.length+" เครื่อง) ขึ้นไปเป็นข้อมูลกลางหรือไม่?")) return;
-    }else{
-      if(!confirm("Sheet มีข้อมูลอยู่แล้ว ข้อมูลในเครื่องนี้จะถูกแทนที่ด้วยข้อมูลจาก Sheet (ระบบจะดาวน์โหลดไฟล์สำรองของเครื่องนี้ให้ก่อน) ดำเนินการต่อหรือไม่?")) return;
-      backup(); db=normalize(JSON.parse(r.data)); n.base=JSON.stringify(db); saveLocal(); render();
-    }
-    saveCfg(n); $("dlgSync").close(); showSyncMode(); sync();
-  }).catch(function(e){err.textContent=e.server?e.message:"เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ต ที่อยู่ และการตั้ง “ผู้มีสิทธิ์เข้าถึง: ทุกคน”"})
-    .then(function(){$("syOk").disabled=false});
-}
-function showSyncMode(){
-  var on=!!syncCfg();
-  $("saveNote").textContent=on?"ข้อมูลใช้ร่วมกันผ่าน Google Sheet":"ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์นี้ · ควรกด “สำรองข้อมูล” เป็นระยะ";
-  if(!on) syncNote("");
+  var c=session(); if(!c) return;
+  $("syUrl").value=c.url; $("syErr").textContent=""; $("dlgSync").showModal();
 }
 $("btnSync").onclick=openSyncDlg;
-$("syOk").onclick=connectSync;
 $("syClose").onclick=function(){$("dlgSync").close()};
-$("syOff").onclick=function(){if(!confirm("เลิกเชื่อมต่อเครื่องนี้? ข้อมูลในเครื่องและใน Sheet ยังอยู่ แต่จะไม่ซิงก์กันอีก"))return;localStorage.removeItem(SYNC);$("dlgSync").close();showSyncMode()};
+$("syCopy").onclick=function(){
+  $("syUrl").select();
+  var ok=function(){toast("คัดลอกแล้ว")}, old=function(){if(document.execCommand("copy"))ok()};
+  if(navigator.clipboard) navigator.clipboard.writeText($("syUrl").value).then(ok,old); else old();
+};
+/* เลิกเชื่อมต่อ = เครื่องนี้ไม่ใช้แล้ว จึงลบข้อมูลในเครื่องด้วย ต้องซิงก์ครบก่อน */
+$("syOff").onclick=function(){
+  var c=session(); if(!c) return;
+  if(JSON.stringify(normalize(db))!==c.base){$("syErr").textContent="ยังมีข้อมูลที่ไม่ได้ส่งขึ้น Google Sheet กรุณาต่ออินเทอร์เน็ต ปิดหน้าต่างนี้ รอจนขึ้น “ซิงก์แล้ว” แล้วลองใหม่";scheduleSync();return}
+  if(!confirm("เลิกเชื่อมต่อเครื่องนี้? ข้อมูลในเครื่องนี้จะถูกลบออก (ข้อมูลใน Google Sheet ยังอยู่ครบ) และจะใช้เครื่องนี้ได้อีกเมื่อผู้ดูแลระบบเข้าสู่ระบบใหม่")) return;
+  call(c,{action:"logout"}).catch(function(){});
+  localStorage.removeItem(SYNC); db=emptyDb(); saveLocal(); lockApp("");
+};
+
+/* ---------- ผู้ใช้งาน: login, สิทธิ์ ----------
+   ตรวจชื่อ รหัสผ่าน และสิทธิ์ที่ Code.gs ; หน้าเว็บแค่ซ่อน/แสดงตามสิทธิ์ที่ได้รับกลับมา */
+var ROLE={admin:"ผู้ดูแลระบบ",tech:"ช่างทั่วไป"}, gMode="login", gPend=null;
+function isAdmin(){var c=session();return !!c&&c.me.role==="admin"}
+function keepMe(c){var n=syncCfg();if(n&&n.token===c.token)c.me=n.me}
+/* ผู้ดูแลอาจเปลี่ยนสิทธิ์ของเราจากเครื่องอื่น */
+function sameMe(c,me){
+  var n=syncCfg(); if(!n||n.token!==c.token||JSON.stringify(n.me)===JSON.stringify(me)) return;
+  n.me=me; saveCfg(n); showMe();
+  if(me.role!=="admin") ["dlgAdmin","dlgUsers","dlgSync"].forEach(function(id){if($(id).open)$(id).close()});
+}
+function showMe(){
+  var c=session(); if(!c) return;
+  $("btnAdmin").style.display=isAdmin()?"":"none";
+  $("whoTxt").textContent=c.me.name+" · "+ROLE[c.me.role];
+}
+function cleanName(s){return String(s||"").normalize("NFC").trim()}
+/* แปลงรหัสผ่านก่อนส่ง รหัสจริงจึงไม่ออกจากเครื่อง */
+function derive(name,pw){
+  var u=new TextEncoder(), S=window.crypto&&window.crypto.subtle;
+  if(!S) return Promise.reject(new Error("เบราว์เซอร์นี้ไม่รองรับการเข้าสู่ระบบ กรุณาใช้ Chrome, Edge หรือ Safari รุ่นใหม่"));
+  return S.importKey("raw",u.encode(String(pw).normalize("NFC")),"PBKDF2",false,["deriveBits"]).then(function(k){
+    return S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:u.encode("datamtn:"+cleanName(name).toLowerCase()),iterations:200000},k,256);
+  }).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ("0"+x.toString(16)).slice(-2)}).join("")});
+}
+function hasData(){var d=normalize(db);return Object.keys(emptyDb()).some(function(k){return d[k].length})}
+function counts(){return db.customers.length+" ลูกค้า, "+db.parts.length+" อะไหล่, "+db.machines.length+" เครื่อง, "+db.reports.length+" รายงาน"}
+function gate(mode){
+  var c=syncCfg(), known=!!(c&&c.url&&c.dev), setup=mode==="setup"; gMode=mode; gPend=null;
+  $("gForm").hidden=false; $("gPick").hidden=true; $("gErr").textContent="";
+  $("gTitle").textContent=setup?"ตั้งผู้ดูแลระบบ":"เข้าสู่ระบบ";
+  $("gNote").textContent=setup?"ใช้ครั้งแรกหลังอัป Code.gs หรือเมื่อลืมรหัสผ่านผู้ดูแล (ใส่ชื่อเดิมเพื่อตั้งรหัสใหม่)":known?"":"เครื่องนี้ยังไม่ได้ตั้งค่า ครั้งแรกต้องให้ผู้ดูแลระบบเข้าสู่ระบบก่อน";
+  $("gUrlRow").hidden=known; if(c&&c.url) $("gUrl").value=c.url;
+  $("gKeyRow").hidden=$("gPw2Row").hidden=!setup;
+  $("gPwL").textContent=setup?"รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)":"รหัสผ่าน";
+  ["gKey","gPw","gPw2"].forEach(function(id){$(id).value=""});
+  $("gOk").textContent=setup?"ตั้งผู้ดูแลระบบและเข้าใช้งาน":"เข้าสู่ระบบ"; $("gOk").disabled=false;
+  $("gSwap").textContent=setup?"กลับไปหน้าเข้าสู่ระบบ":"ตั้งผู้ดูแลระบบคนแรก / ลืมรหัสผ่านผู้ดูแล";
+  /* ข้อมูลที่มีอยู่ก่อนใช้ระบบ login ต้องสำรองออกได้เสมอ ส่วนเครื่องที่ตั้งค่าแล้วไม่ให้ดึงข้อมูลโดยไม่ login */
+  $("gBackup").hidden=known||!hasData();
+}
+/* ปิดโปรแกรม กลับไปหน้า login ; ข้อมูลในเครื่องยังอยู่ให้ผู้ใช้คนถัดไป และที่ยังไม่ซิงก์จะถูกส่งเมื่อมีคน login */
+function lockApp(msg){
+  var c=syncCfg(); if(c&&c.token){delete c.token;delete c.me;saveCfg(c)}
+  clearTimeout(syncTimer);
+  document.querySelectorAll("dialog[open]").forEach(function(d){d.close()});
+  sv=null; editing=null; swapQueue=[];
+  document.body.classList.add("locked");
+  ["list","tabs","svBody","formBody","printArea","usList"].forEach(function(id){$(id).innerHTML=""}); $("q").value="";
+  $("gName").value=""; gate("login"); $("gMsg").textContent=msg||"";
+}
+function unlockApp(){
+  $("gMsg").textContent=""; $("gPw").value=$("gPw2").value=$("gKey").value="";
+  document.body.classList.remove("locked"); showMe(); syncNote(""); render(); sync(); scheduleSync();
+}
+function gateSubmit(){
+  var c=syncCfg(), known=!!(c&&c.url&&c.dev), setup=gMode==="setup", err=$("gErr");
+  var url=known?c.url:$("gUrl").value.trim(), name=cleanName($("gName").value), pw=$("gPw").value;
+  err.textContent="";
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){err.textContent="ที่อยู่ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec";return}
+  if(setup&&!$("gKey").value){err.textContent="กรุณากรอกรหัสลับ (SECRET)";return}
+  if(!name||!pw){err.textContent="กรุณากรอกชื่อผู้ใช้และรหัสผ่าน";return}
+  if(setup&&pw.length<6){err.textContent="รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร";return}
+  if(setup&&pw!==$("gPw2").value){err.textContent="รหัสผ่านสองช่องไม่ตรงกัน";return}
+  $("gOk").disabled=true; err.textContent="กำลังตรวจสอบ…";
+  derive(name,pw).then(function(h){
+    return call({url:url},{action:setup?"setup":"login",key:setup?$("gKey").value:undefined,name:name,pw:h,dev:c&&c.dev});
+  }).then(function(r){
+    var n={url:url,dev:r.dev,token:r.token,me:r.me};
+    if(c&&c.url===url&&c.base!=null&&c.rev){n.rev=c.rev;n.base=c.base;saveCfg(n);unlockApp();return} /* เคยเชื่อมต่อแล้ว: ที่แก้ค้างไว้จะรวมกับของ Sheet เอง */
+    return call(n,{action:"pull",rev:-1}).then(function(p){
+      n.rev=p.rev; n.base="";
+      if(p.rev===0){
+        if(!hasData()){saveCfg(n);unlockApp();return}
+        gPend=n; $("gForm").hidden=true; $("gPick").hidden=false;
+        $("gPickInfo").textContent="ในเครื่องนี้มีข้อมูลอยู่ ("+counts()+") ต้องการใช้เป็นข้อมูลกลางของทุกเครื่องหรือไม่?";
+        return;
+      }
+      if(hasData()){
+        if(!confirm("Google Sheet มีข้อมูลอยู่แล้ว ข้อมูลในเครื่องนี้ ("+counts()+") จะถูกแทนที่ด้วยข้อมูลจาก Sheet โดยระบบจะดาวน์โหลดไฟล์สำรองของเครื่องนี้ให้ก่อน ดำเนินการต่อหรือไม่?")){err.textContent="ยังไม่ได้เชื่อมต่อ ข้อมูลในเครื่องยังอยู่เหมือนเดิม";return}
+        backup();
+      }
+      db=normalize(JSON.parse(p.data)); n.base=JSON.stringify(db); saveLocal(); saveCfg(n); unlockApp();
+    });
+  }).catch(function(e){
+    err.textContent=e.server||!(e instanceof TypeError||e.name==="AbortError"||e instanceof SyntaxError)?e.message:"เชื่อมต่อไม่ได้ ต้องใช้อินเทอร์เน็ตตอนเข้าสู่ระบบ ถ้ามีเน็ตอยู่ให้ตรวจที่อยู่และการตั้ง “ผู้มีสิทธิ์เข้าถึง: ทุกคน”";
+  }).then(function(){$("gOk").disabled=false;if(err.textContent==="กำลังตรวจสอบ…")err.textContent=""});
+}
+$("gForm").addEventListener("submit",function(e){e.preventDefault();if(!$("gOk").disabled)gateSubmit()});
+$("gSwap").onclick=function(){$("gMsg").textContent="";gate(gMode==="setup"?"login":"setup")};
+$("gBackup").onclick=backup;
+$("gUse").onclick=function(){if(gPend){saveCfg(gPend);gPend=null;unlockApp()}};
+$("gBlank").onclick=function(){if(!gPend)return;backup();db=emptyDb();saveLocal();saveCfg(gPend);gPend=null;unlockApp()};
+$("btnLogout").onclick=function(){
+  var c=session(); if(!c) return;
+  if(!confirm("ออกจากระบบ? การเข้าสู่ระบบครั้งต่อไปต้องใช้อินเทอร์เน็ต")) return;
+  call(c,{action:"logout"}).catch(function(){}); lockApp("");
+};
+
+/* เมนูผู้ดูแลระบบ */
+$("btnAdmin").onclick=function(){if(isAdmin())$("dlgAdmin").showModal()};
+$("adClose").onclick=function(){$("dlgAdmin").close()};
+$("adMenu").addEventListener("click",function(e){if(e.target.closest("button"))$("dlgAdmin").close()},true);
+var usEdit=null, usAll=[];
+function usForm(u){
+  usEdit=u||null; $("usErr").textContent="";
+  $("usHead").textContent=u?"แก้ไขผู้ใช้ "+u.name:"เพิ่มผู้ใช้งาน";
+  $("usName").value=u?u.name:""; $("usName").readOnly=!!u; $("usRole").value=u?u.role:"tech"; $("usPw").value="";
+  $("usPwL").textContent=u?"รหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)":"รหัสผ่าน * (อย่างน้อย 6 ตัวอักษร)";
+  $("usSave").textContent=u?"บันทึก":"เพิ่มผู้ใช้งาน"; $("usNew").style.display=u?"":"none";
+}
+function usDraw(list){
+  var me=session(); usAll=list; if(!me) return;
+  $("usList").innerHTML=list.slice().sort(function(a,b){return cmpTh(a.role,b.role)||cmpTh(a.name,b.name)}).map(function(u){
+    var self=u.id===me.me.id;
+    return '<div class="urow"><span><b>'+esc(u.name)+'</b> · '+esc(ROLE[u.role]||u.role)+(self?' <span class="curb">คุณ</span>':'')+'</span><span class="acts"><button class="btn small" type="button" data-usedit="'+esc(u.id)+'">แก้ไข</button>'+(self?'':'<button class="btn small danger" type="button" data-usdel="'+esc(u.id)+'">ลบ</button>')+'</span></div>';
+  }).join("");
+}
+function usCall(body,after){
+  var c=session(); if(!c) return;
+  $("usSave").disabled=true; $("usErr").textContent="กำลังดำเนินการ…";
+  return (body.raw?derive(body.name,body.raw):Promise.resolve(undefined)).then(function(h){
+    var b=Object.assign({},body,{pw:h}); delete b.raw; return call(c,b);
+  }).then(function(r){$("usErr").textContent="";usDraw(r.users);if(after)after()})
+    .catch(function(e){$("usErr").textContent=e.server?e.message:"ทำรายการไม่ได้ ต้องต่ออินเทอร์เน็ต"})
+    .then(function(){$("usSave").disabled=false});
+}
+$("btnUsers").onclick=function(){
+  if(!isAdmin()) return;
+  usForm(null); $("usList").innerHTML=""; $("dlgUsers").showModal(); usCall({action:"users"});
+};
+$("usSave").onclick=function(){
+  var name=cleanName($("usName").value), pw=$("usPw").value, role=$("usRole").value, u=usEdit;
+  if(!u&&(name.length<2||/[<>"'&\s]/.test(name))){$("usErr").textContent="ชื่อผู้ใช้ต้องยาว 2–40 ตัวอักษร และห้ามเว้นวรรค";return}
+  if((!u||pw)&&pw.length<6){$("usErr").textContent="รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร";return}
+  usCall(u?{action:"editUser",id:u.id,name:u.name,role:role,raw:pw}:{action:"addUser",name:name,role:role,raw:pw},function(){usForm(null);toast(u?"บันทึกแล้ว":"เพิ่ม "+name+" แล้ว")});
+};
+$("usNew").onclick=function(){usForm(null)};
+$("usClose").onclick=function(){$("dlgUsers").close()};
+$("usList").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  var u=usAll.find(function(x){return x.id===(b.dataset.usedit||b.dataset.usdel)}); if(!u) return;
+  if(b.dataset.usedit){usForm(u);$("usRole").focus();return}
+  if(confirm("ลบผู้ใช้ “"+u.name+"”? ผู้ใช้นี้จะเข้าโปรแกรมและฐานข้อมูลไม่ได้อีก (ข้อมูลและรายงานที่เคยบันทึกยังอยู่)")) usCall({action:"delUser",id:u.id},function(){usForm(null);toast("ลบ "+u.name+" แล้ว")});
+});
 document.addEventListener("close",function(e){if(e.target.id!=="dlgScan")scheduleSync()},true);
 window.addEventListener("online",sync);
 window.addEventListener("focus",sync);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
 setInterval(function(){if(!document.hidden)sync()},60000);
 /* เปิดสองแท็บ: รับข้อมูลที่อีกแท็บบันทึก จะได้ไม่เขียนทับกัน */
-window.addEventListener("storage",function(e){if(e.key===KEY&&e.newValue){db=normalize(JSON.parse(e.newValue));render()}});
+window.addEventListener("storage",function(e){
+  if(e.key===KEY&&e.newValue){db=normalize(JSON.parse(e.newValue));render()}
+  if(e.key===SYNC){ /* อีกแท็บ login หรือออกจากระบบ */
+    var on=!!session(), locked=document.body.classList.contains("locked");
+    if(!on&&!locked) lockApp(""); else if(on&&locked) unlockApp(); else if(on) showMe();
+  }
+});
 
 /* ---------- start ---------- */
 var saved=loadRaw(KEY);
 if(saved&&Array.isArray(saved.mp)) db=normalize(saved);
 else{
   var old=loadRaw(OLDKEY);
-  db=old&&Array.isArray(old.customers)?migrate(old):sample();
+  db=old&&Array.isArray(old.customers)?migrate(old):emptyDb();
   persist();
 }
-render();
-showSyncMode();
-sync();
+if(session()) unlockApp(); else lockApp("");
 /* เมื่อเปิดจากเว็บ (มือถือ): เก็บหน้าไว้ในเครื่อง เปิดได้แม้ไม่มีเน็ต */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
