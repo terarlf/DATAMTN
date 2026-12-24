@@ -99,6 +99,18 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
 .ir:first-child{border-top:0}
 .ir .im{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .fgrid .ir input{width:96px;min-height:34px;padding:4px 8px}
+.fgrid .ir select{width:auto;max-width:50%;min-height:34px;padding:4px 8px}
+.site .ir{flex-wrap:wrap}
+#hSites{min-width:0}
+.site{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px 12px;margin-bottom:10px}
+.site .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.site .sh b{font-size:1.02rem;overflow-wrap:anywhere;min-width:0}
+.site .sh span{display:flex;gap:6px;margin-left:auto}
+.site h4{margin:10px 0 4px;font-size:.88rem;color:var(--muted);font-weight:600}
+.site .addrow{margin:8px 0 0}
+.site>.btn{margin-top:8px}
+.sg+.sg{margin-top:7px}
+.sg>small{display:block;color:var(--muted);font-size:.84rem;margin-bottom:2px;overflow-wrap:anywhere}
 .fgrid .radios label{display:flex;align-items:center;gap:8px;font-weight:400;padding:7px 10px;border:1px solid var(--line);border-radius:6px;margin:0 0 6px;cursor:pointer}
 .fgrid .radios input[type=radio]{width:18px;height:18px;min-height:0;padding:0;flex:none}
 .swinfo{background:#fff8e1;border-left:3px solid var(--amber);padding:8px 12px;border-radius:0 6px 6px 0;font-size:.95rem}
@@ -282,6 +294,9 @@ body.locked .wrap{display:none}
   .actions .btn{padding:8px 12px;font-size:.92rem;white-space:nowrap}
   .fgrid{gap:14px}
   .fgrid h3{margin:4px 0 6px}
+  .addrow.two{grid-template-columns:minmax(0,1fr) auto}
+  .fgrid>.full{min-width:0}
+  .fgrid .ir select{order:9;flex:1 1 100%;max-width:100%}
   .addrow{grid-template-columns:minmax(0,1fr) 84px auto}
   .addrow .btn{white-space:nowrap;padding:8px 12px;font-size:.92rem;min-height:42px}
   .addrow:has(#mtV){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -491,7 +506,7 @@ body.locked .wrap{display:none}
 
 <dialog id="dlgSvMach">
   <div class="dlg">
-    <h2>เปลี่ยนเครื่อง</h2>
+    <h2 id="smTitle">เปลี่ยนเครื่อง</h2>
     <div class="fgrid">
       <div class="full"><div class="swinfo" id="smInfo"></div></div>
       <div class="full radios">
@@ -501,7 +516,7 @@ body.locked .wrap{display:none}
       <div class="full" id="smPick">
         <label for="smQ">ค้นหารหัสเครื่อง</label>
         <input type="text" id="smQ" autocomplete="off" placeholder="พิมพ์รหัสเครื่อง">
-        <label for="smSel" style="margin-top:10px">เครื่องที่นำมาแทน</label>
+        <label for="smSel" style="margin-top:10px">เลือกเครื่อง</label>
         <select id="smSel"></select>
         <p class="note" id="smCnt"></p>
       </div>
@@ -509,10 +524,10 @@ body.locked .wrap{display:none}
         <div class="fgrid">
           <div><label for="smNCode">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="smNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="smNCode" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>
           <div><label for="smNModel">รุ่นเครื่อง</label><input type="text" id="smNModel" autocomplete="off"></div>
-          <div class="full"><label for="smNSite">สถานที่ติดตั้ง</label><input type="text" id="smNSite" autocomplete="off"></div>
         </div>
-        <p class="note">เครื่องใหม่จะถูกเพิ่มเข้าระบบทันทีที่กด “ตกลง” และผูกกับลูกค้าเมื่อกดบันทึกรายงาน</p>
+        <p class="note" id="smNote">เครื่องใหม่จะถูกเพิ่มเข้าระบบทันทีที่กด “ตกลง” และผูกกับลูกค้าเมื่อกดบันทึกรายงาน</p>
       </div>
+      <div class="full" id="smSiteRow"><label for="smSite">สถานที่ติดตั้ง</label><select id="smSite"></select><input type="text" id="smSiteNew" autocomplete="off" placeholder="ชื่อสถานที่ใหม่" aria-label="ชื่อสถานที่ใหม่" style="display:none;margin-top:8px"></div>
     </div>
     <div class="err" id="smErr" role="alert"></div>
     <div class="actions"><button class="btn" id="smCancel" type="button">ยกเลิก</button><div class="r"><button class="btn primary" id="smOk" type="button">ตกลง</button></div></div>
@@ -587,10 +602,52 @@ var $=function(id){return document.getElementById(id)};
 var db=emptyDb(), tab="cust", editing=null, picked=new Set(), memStore=null;
 
 function emptyDb(){return {customers:[],parts:[],machines:[],mc:[],mp:[],meters:[],faults:[],inks:[],reports:[]}}
-function normalize(d){var o=emptyDb();Object.keys(o).forEach(function(k){o[k]=Array.isArray(d[k])?d[k]:[]});o.svSeq=Number(d.svSeq)||0;return o}
+function normalize(d){var o=emptyDb();Object.keys(o).forEach(function(k){o[k]=Array.isArray(d[k])?d[k]:[]});o.svSeq=Number(d.svSeq)||0;return settle(o)}
+
+/* ---------- สถานที่ของลูกค้า ----------
+   customer.sites = รายชื่อสถานที่ ; machine.site และ ink.site = ชื่อสถานที่ในรายการนั้น ("" = ยังไม่ระบุ)
+   เก็บเป็นชื่อ ไม่ใช่รหัส เครื่องที่ยังเปิดหน้าเว็บรุ่นเก่าอยู่จึงใช้ข้อมูลชุดเดียวกันต่อได้ */
+function siteTxt(v){return String(v||"").normalize("NFC").trim().replace(/\s+/g," ")}
+function siteIn(c,name){var k=siteTxt(name).toLowerCase();return k&&(c.sites||[]).find(function(x){return siteTxt(x).toLowerCase()===k})||""}
+function addSite(c,name){
+  var t=siteTxt(name), had=siteIn(c,t); if(!t||had) return had;
+  c.sites=(c.sites||[]).concat(t); return t;
+}
+/* ทำซ้ำกี่ครั้งก็ได้ผลเดิม: สถานที่ที่เครื่องหรือหมึกใช้อยู่ต้องอยู่ในรายการของลูกค้าเสมอ
+   หมึกรุ่นเก่าที่ยังไม่มีช่องสถานที่: ลูกค้ามีที่เดียวใส่ให้ที่นั้น นอกนั้นเป็น "ยังไม่ระบุ" */
+function settle(d){
+  var cu={}, ma={};
+  d.customers.forEach(function(c){cu[c.id]=c;if(!Array.isArray(c.sites))c.sites=[]});
+  d.machines.forEach(function(m){ma[m.id]=m});
+  d.mc.forEach(function(e){var c=cu[e.customerId],m=ma[e.machineId];if(e.to==null&&c&&m&&m.site)m.site=addSite(c,m.site)});
+  d.inks.forEach(function(i){var c=cu[i.customerId];if(c&&i.site)i.site=addSite(c,i.site)});
+  d.inks.forEach(function(i){var c=cu[i.customerId];if(c&&i.site==null)i.site=c.sites.length===1?c.sites[0]:""});
+  return d;
+}
+function sitesOf(c){return (c.sites||[]).slice().sort(cmpTh)}
+/* สถานที่ทั้งหมดของลูกค้าที่ต้องแสดง รวมกลุ่ม "" ถ้ามีเครื่องหรือหมึกที่ยังไม่ระบุ */
+function siteGroups(c){
+  var r=sitesOf(c), no=function(x){return !x.site};
+  return curMachines(c).some(no)||g(L.inkByCust,c.id).some(no)?r.concat(""):r;
+}
+function siteInks(cid,site){return g(L.inkByCust,cid).filter(function(i){return (i.site||"")===site})}
+var NOSITE="ยังไม่ระบุสถานที่";
+/* ช่องเลือกสถานที่: เลือกจากรายการของลูกค้า หรือเพิ่มที่ใหม่ ; id = select, id+"New" = ช่องพิมพ์ชื่อใหม่ */
+function fillSite(id,c,val){
+  var s=$(id), n=$(id+"New"), tog=function(){n.style.display=s.value==="new"?"":"none"};
+  s.disabled=!c;
+  s.innerHTML=c?'<option value="">— '+NOSITE+' —</option>'+sitesOf(c).map(function(x){return '<option value="s:'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'<option value="new">+ เพิ่มสถานที่ใหม่</option>':'<option value="">— เลือกลูกค้าก่อน —</option>';
+  s.value=c&&val?"s:"+val:""; n.value=""; tog();
+  s.onchange=function(){tog();if(s.value==="new")n.focus()};
+}
+/* คืนชื่อสถานที่ หรือ null เมื่อเลือกเพิ่มใหม่แต่ยังไม่พิมพ์ชื่อ */
+function siteVal(id,c){
+  var v=$(id).value; if(v!=="new") return v.slice(2);
+  var t=siteTxt($(id+"New").value); return t?siteIn(c,t)||t:null;
+}
 
 /* ---------- storage ---------- */
-function persist(){saveLocal();scheduleSync()}
+function persist(){settle(db);saveLocal();scheduleSync()}
 function saveLocal(){
   try{localStorage.setItem(KEY,JSON.stringify(db))}
   catch(e){memStore=JSON.stringify(db);$("saveNote").textContent="เบราว์เซอร์ไม่อนุญาตให้บันทึกอัตโนมัติ — กรุณากด “ผู้ดูแลระบบ → สำรองข้อมูล” ก่อนปิดหน้านี้"}
@@ -610,8 +667,8 @@ function migrate(d){
   var out=emptyDb(), byName={};
   (d.customers||[]).forEach(function(c){
     var k=String(c.name||"").toLowerCase();
-    if(!byName[k]){byName[k]={id:c.id,name:c.name};out.customers.push(byName[k])}
-    c._to=byName[k].id;
+    if(!byName[k]){byName[k]={id:c.id,name:c.name,sites:[]};out.customers.push(byName[k])}
+    addSite(byName[k],c.site); c._to=byName[k].id;
   });
   out.parts=(d.parts||[]).map(function(p){return {id:p.id,code:p.code,type:p.type||""}});
   (d.machines||[]).forEach(function(m){
@@ -623,7 +680,7 @@ function migrate(d){
         out.mp.push({id:uid(),machineId:m.id,partId:pid,from:null,to:null});
     });
   });
-  return out;
+  return settle(out);
 }
 
 /* ---------- sample data ---------- */
@@ -651,6 +708,7 @@ function curMach(p){var e=L.mpCur[p.id];return e?L.mach[e.machineId]||null:null}
 function curParts(m){return g(L.mpByMach,m.id).filter(function(e){return e.to==null}).map(function(e){return L.part[e.partId]}).filter(Boolean)}
 function curMachines(c){return g(L.mcByCust,c.id).filter(function(e){return e.to==null}).map(function(e){return L.mach[e.machineId]}).filter(Boolean)}
 function machLabel(m){var c=curCust(m);return m.code+(c?" · "+c.name:"")+(m.site?" · "+m.site:"")}
+function mcSite(e,m){return e.to==null?m.site||"":e.site!=null?e.site:curCust(m)?"":m.site||""}
 function rangeTxt(e){return fdt(e.from)+" → "+fdt(e.to)}
 
 /* ---------- setters that write history ---------- */
@@ -663,7 +721,8 @@ function setPartMachine(pid,mid,ts){
 function setMachineCustomer(mid,cid,ts){
   var cur=db.mc.find(function(e){return e.machineId===mid&&e.to==null});
   if(cur&&cur.customerId===cid) return;
-  if(cur) cur.to=ts;
+  /* สถานที่เป็นของลูกค้า: ออกจากลูกค้าแล้วว่างไว้ และจดไว้ในประวัติว่าเคยอยู่ที่ไหน */
+  if(cur){var m=db.machines.find(function(x){return x.id===mid});cur.to=ts;if(m){cur.site=m.site||"";m.site=""}}
   if(cid) db.mc.push({id:uid(),machineId:mid,customerId:cid,from:ts,to:null});
 }
 
@@ -685,7 +744,7 @@ function hl(text){
 function hayCur(kind,x){
   var s=[];
   if(kind==="cust"){
-    s.push(x.name);
+    s.push(x.name,sitesOf(x).join(" "));
     g(L.inkByCust,x.id).forEach(function(i){s.push(i.model)});
     curMachines(x).forEach(function(m){s.push(m.code,m.model,m.site);curParts(m).forEach(function(p){s.push(p.code,p.type)})});
   }else if(kind==="part"){
@@ -708,7 +767,8 @@ function histItems(kind,x){
   if(kind==="cust"){
     g(L.mcByCust,x.id).filter(function(e){return e.to!=null}).forEach(function(e){
       var m=L.mach[e.machineId]; if(!m) return;
-      r.push({text:m.code+" "+m.site,html:'เคยมีเครื่อง <b>'+hl(m.code)+'</b> '+(m.site?'('+hl(m.site)+') ':'')+'<span class="sub">'+esc(rangeTxt(e))+'</span>'});
+      var st=mcSite(e,m);
+      r.push({text:m.code+" "+st,html:'เคยมีเครื่อง <b>'+hl(m.code)+'</b> '+(st?'('+hl(st)+') ':'')+'<span class="sub">'+esc(rangeTxt(e))+'</span>'});
     });
   }else if(kind==="part"){
     g(L.mpByPart,x.id).filter(function(e){return e.to!=null}).forEach(function(e){
@@ -724,7 +784,8 @@ function histItems(kind,x){
   }else{
     g(L.mcByMach,x.id).filter(function(e){return e.to!=null}).forEach(function(e){
       var c=L.cust[e.customerId]; if(!c) return;
-      r.push({text:c.name,html:'เคยอยู่กับลูกค้า <b>'+hl(c.name)+'</b> <span class="sub">'+esc(rangeTxt(e))+'</span>'});
+      var st=mcSite(e,x);
+      r.push({text:c.name+" "+st,html:'เคยอยู่กับลูกค้า <b>'+hl(c.name)+'</b> '+(st?'('+hl(st)+') ':'')+'<span class="sub">'+esc(rangeTxt(e))+'</span>'});
     });
     g(L.mpByMach,x.id).filter(function(e){return e.to!=null}).forEach(function(e){
       var p=L.part[e.partId]; if(!p) return;
@@ -750,7 +811,7 @@ function histBlock(kind,x){
 
 /* ---------- render ---------- */
 var META={
-  cust:{label:"1. ลูกค้า",add:"+ เพิ่มลูกค้า",ph:"ค้นหา: ชื่อลูกค้า รุ่นหมึก หรือรหัสเครื่อง/อะไหล่ (รวมที่เคยติดตั้งในอดีต)",
+  cust:{label:"1. ลูกค้า",add:"+ เพิ่มลูกค้า",ph:"ค้นหา: ชื่อลูกค้า สถานที่ รุ่นหมึก หรือรหัสเครื่อง/อะไหล่ (รวมที่เคยติดตั้งในอดีต)",
         hint:"แสดงเฉพาะเครื่องที่ใช้อยู่ตอนนี้ · เครื่องที่เคยมีแล้วย้ายออก ค้นหาได้จากช่องค้นหา หรือกด “แก้ไข” เพื่อดูประวัติ"},
   part:{label:"2. อะไหล่",add:"+ เพิ่มอะไหล่",ph:"ค้นหา: รหัสอะไหล่ ประเภท เครื่อง ลูกค้า อาการเสีย (รวมประวัติเก่า)",
         hint:"อะไหล่ 1 ตัวติดตั้งได้ครั้งละ 1 เครื่อง · แสดงเลขมิเตอร์และอาการเสียล่าสุด กด “แก้ไข” เพื่อดู/เพิ่มประวัติทั้งหมด"},
@@ -760,7 +821,7 @@ var META={
         hint:"รหัสบริการรันอัตโนมัติ (Sv00001, Sv00002, …) · กดที่รายการเพื่อดูรายงานและส่งออก PDF"}
 };
 function mChip(m,mode){
-  var small=mode==="cust"?(curCust(m)?curCust(m).name:""):(mode==="site"?m.site:"");
+  var small=mode==="cust"&&curCust(m)?curCust(m).name:"";
   return '<button class="chip" data-k="mach" data-id="'+m.id+'">'+hl(m.code)+(small?'<small>'+hl(small)+'</small>':"")+'</button>';
 }
 function pChip(p){
@@ -803,12 +864,19 @@ function render(){
   box.className="list "+tab;
   if(tab==="cust"){
     list=matches("cust",db.customers).sort(function(a,b){return cmpTh(a.name,b.name)}); total=db.customers.length;
-    html='<div class="row head"><span>ชื่อลูกค้า</span><span>เครื่องที่ใช้อยู่ตอนนี้</span><span>หมึกสำรอง</span><span></span></div>'+
+    html='<div class="row head"><span>ชื่อลูกค้า</span><span>สถานที่ / เครื่องที่ใช้อยู่ตอนนี้</span><span>หมึกสำรอง</span><span></span></div>'+
     list.map(function(c){
-      var ms=curMachines(c).sort(function(a,b){return cmpTh(a.code,b.code)}), ik=g(L.inkByCust,c.id);
+      var ms=curMachines(c).sort(function(a,b){return cmpTh(a.code,b.code)}), ik=g(L.inkByCust,c.id), gs=siteGroups(c);
+      var inkChips=function(l){return '<div class="chips">'+l.map(function(i){return '<span class="ink'+(i.qty<=0?' zero':'')+'">'+hl(i.model)+'<b>×'+esc(fnum(i.qty))+'</b></span>'}).join("")+'</div>'};
+      var grp=function(st,h){return '<div class="sg"><small>'+(st?hl(st):NOSITE)+'</small>'+h+'</div>'};
       return '<div class="row" data-id="'+c.id+'"><span class="c1 strong">'+hl(c.name)+'</span>'+
-        '<span class="c2">'+(ms.length?chips(ms.map(function(m){return mChip(m,"site")}),12):'<span class="none">ยังไม่มีเครื่อง</span>')+'</span>'+
-        '<span class="c3">'+(ik.length?'<div class="chips">'+ik.map(function(i){return '<span class="ink'+(i.qty<=0?' zero':'')+'">'+hl(i.model)+'<b>×'+esc(fnum(i.qty))+'</b></span>'}).join("")+'</div>':'<span class="none">ไม่มีหมึกสำรอง</span>')+'</span>'+
+        '<span class="c2">'+(c.sites.length?gs.map(function(st){
+            var here=ms.filter(function(m){return (m.site||"")===st}); if(!st&&!here.length) return "";
+            return grp(st,here.length?chips(here.map(function(m){return mChip(m)}),12):'<span class="none">ยังไม่มีเครื่อง</span>');
+          }).join(""):ms.length?chips(ms.map(function(m){return mChip(m)}),12):'<span class="none">ยังไม่มีเครื่อง</span>')+'</span>'+
+        '<span class="c3">'+(!ik.length?'<span class="none">ไม่มีหมึกสำรอง</span>':gs.length<2?inkChips(ik):gs.map(function(st){
+            var here=siteInks(c.id,st); return here.length?grp(st,inkChips(here)):"";
+          }).join(""))+'</span>'+
         editBtn()+histBlock("cust",c)+'</div>';
     }).join("");
   }else if(tab==="part"){
@@ -889,14 +957,14 @@ function fillHistories(){
   build();
   var k=editing.kind, id=editing.id; if(!id) return;
   if(k==="cust"){
-    $("hInk").innerHTML=inkRows(id);
-    $("hMach").innerHTML=logBox(g(L.mcByCust,id).map(function(e){var m=L.mach[e.machineId];return m?lr('<b>'+esc(m.code)+'</b>'+(m.site?' · '+esc(m.site):''),rangeHtml(e,"ใช้อยู่ตอนนี้")):""}));
+    $("hSites").innerHTML=siteCards(L.cust[id]);
+    $("hMach").innerHTML=logBox(g(L.mcByCust,id).map(function(e){var m=L.mach[e.machineId];if(!m) return "";var st=mcSite(e,m);return lr('<b>'+esc(m.code)+'</b>'+(st?' · '+esc(st):''),rangeHtml(e,"ใช้อยู่ตอนนี้"))}));
   }else if(k==="part"){
     $("hInst").innerHTML=logBox(g(L.mpByPart,id).map(function(e){var m=L.mach[e.machineId];return m?lr('<b>'+esc(m.code)+'</b>'+(m.site?' · '+esc(m.site):''),rangeHtml(e,"ติดตั้งอยู่")):""}));
     $("hMeter").innerHTML=logBox(g(L.metByPart,id).map(function(e,i){return lr('<b>'+esc(fnum(e.value))+'</b>'+(e.note?' · '+esc(e.note):'')+(i===0?' <span class="curb">ล่าสุด</span>':''),esc(fdt(e.ts))+' <button class="btn small danger" type="button" data-del="meter:'+e.id+'">ลบ</button>')}));
     $("hFault").innerHTML=logBox(g(L.fltByPart,id).map(function(e,i){return lr(esc(e.text)+(i===0?' <span class="curb">ล่าสุด</span>':''),esc(fdt(e.ts))+' <button class="btn small danger" type="button" data-del="fault:'+e.id+'">ลบ</button>')}));
   }else{
-    $("hCust").innerHTML=logBox(g(L.mcByMach,id).map(function(e){var c=L.cust[e.customerId];return c?lr('<b>'+esc(c.name)+'</b>',rangeHtml(e,"ปัจจุบัน")):""}));
+    $("hCust").innerHTML=logBox(g(L.mcByMach,id).map(function(e){var c=L.cust[e.customerId];if(!c) return "";var st=mcSite(e,L.mach[id]);return lr('<b>'+esc(c.name)+'</b>'+(st?' · '+esc(st):''),rangeHtml(e,"ปัจจุบัน"))}));
     $("hSv").innerHTML=svHist(id);
     $("hPart").innerHTML=logBox(g(L.mpByMach,id).map(function(e){var p=L.part[e.partId];return p?lr('<b>'+esc(p.code)+'</b>'+(p.type?' · '+esc(p.type):''),rangeHtml(e,"ใส่อยู่")):""}));
   }
@@ -910,9 +978,9 @@ function openForm(kind,id){
   $("formTitle").textContent=(id?"แก้ไข":"เพิ่ม")+{cust:"ลูกค้า",part:"อะไหล่",mach:"เครื่อง"}[kind];
   if(kind==="cust"){
     body='<div class="full"><label for="ff1">ชื่อลูกค้า *</label><input type="text" id="ff1" autocomplete="off"></div>'+
-      (id?'<div class="full"><h3>หมึกสำรอง</h3><div class="addrow"><input type="text" id="inkM" placeholder="รุ่นหมึก" autocomplete="off"><input type="number" step="any" min="0" id="inkQ" placeholder="จำนวน" inputmode="decimal"><button class="btn" id="inkAdd" type="button">เพิ่มหมึก</button></div><div class="logbox" id="hInk"></div><p class="note">แก้จำนวนในรายการได้ทันที (บันทึกอัตโนมัติ)</p></div>'+
-        '<div class="full"><h3>ประวัติเครื่องของลูกค้า</h3><div class="logbox" id="hMach"></div><p class="note">เครื่องจะถูกย้ายเข้า/ออกจากลูกค้าที่หน้า “เครื่อง” ระบบจดวันเวลาให้อัตโนมัติ</p></div>'
-        :'<div class="full"><p class="note">บันทึกลูกค้าก่อน แล้วจึงเพิ่มหมึกสำรองได้</p></div>');
+      (id?'<div class="full"><h3>สถานที่ เครื่อง และหมึกสำรอง</h3><div class="addrow two"><input type="text" id="siN" placeholder="ชื่อสถานที่ใหม่" aria-label="ชื่อสถานที่ใหม่" autocomplete="off"><button class="btn" id="siAdd" type="button">เพิ่มสถานที่</button></div><div id="hSites"></div><p class="note">การเพิ่มและแก้ไขในส่วนนี้บันทึกทันที</p></div>'+
+        '<div class="full"><h3>ประวัติเครื่องของลูกค้า</h3><div class="logbox" id="hMach"></div><p class="note">ถ้าต้องการย้ายเครื่องไปลูกค้าหรือสถานที่อื่น ให้แก้ที่หน้า “เครื่อง” ระบบจดวันเวลาให้อัตโนมัติ</p></div>'
+        :'<div class="full"><p class="note">บันทึกลูกค้าก่อน แล้วกด “แก้ไข” เพื่อเพิ่มสถานที่ เครื่อง และหมึกสำรอง</p></div>');
   }else if(kind==="part"){
     var mo=db.machines.slice().sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(m){return '<option value="'+m.id+'">'+esc(machLabel(m))+'</option>'}).join("");
     body='<div><label for="ff1">รหัสอะไหล่ *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>'+
@@ -932,8 +1000,8 @@ function openForm(kind,id){
     var co=db.customers.slice().sort(function(a,b){return cmpTh(a.name,b.name)}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
     body='<div><label for="ff1">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>'+
       '<div><label for="ff5">รุ่นเครื่อง</label><input type="text" id="ff5" autocomplete="off"></div>'+
-      '<div class="full"><label for="ff2">สถานที่ติดตั้ง</label><input type="text" id="ff2" autocomplete="off"></div>'+
       '<div class="full"><label for="ff3">ลูกค้า</label><select id="ff3"><option value="">— ยังไม่ระบุ —</option>'+co+'</select><p class="note">ถ้าเปลี่ยนลูกค้า ระบบจะเก็บประวัติลูกค้าเดิมไว้</p></div>'+
+      '<div class="full"><label for="ff2">สถานที่ติดตั้ง</label><select id="ff2"></select><input type="text" id="ff2New" autocomplete="off" placeholder="ชื่อสถานที่ใหม่" aria-label="ชื่อสถานที่ใหม่" style="display:none;margin-top:8px"><p class="note" id="ff2Old"></p></div>'+
       pickerHtml("pk","อะไหล่ที่ใส่อยู่ในเครื่องนี้ตอนนี้",po)+
       (id?'<div class="full"><p class="note">ติ๊กอะไหล่ตัวใหม่ได้เลย ถ้ามีตัวเดิมประเภทเดียวกันใส่อยู่ ระบบจะถอดตัวเดิมให้และให้กรอกอาการเสีย</p></div>':"")+
       (id?'<div class="full"><h3>ประวัติลูกค้าของเครื่อง</h3><div class="logbox" id="hCust"></div></div><div class="full"><h3>ประวัติอะไหล่ที่เคยใส่</h3><div class="logbox" id="hPart"></div></div><div class="full"><h3>ประวัติการบริการ</h3><div class="logbox" id="hSv"></div></div>':"");
@@ -941,9 +1009,13 @@ function openForm(kind,id){
   $("formBody").innerHTML=body;
   if(kind==="cust"){$("ff1").value=x?x.name:""}
   if(kind==="part"){$("ff1").value=x?x.code:"";$("ff2").value=x?x.type:"";var cm=x&&curMach(x);$("ff4").value=cm?cm.id:""}
-  if(kind==="mach"){$("ff1").value=x?x.code:"";$("ff5").value=x&&x.model?x.model:"";$("ff2").value=x?x.site:"";var cc=x&&curCust(x);$("ff3").value=cc?cc.id:"";bindPicker("pk")}
+  if(kind==="mach"){$("ff1").value=x?x.code:"";$("ff5").value=x&&x.model?x.model:"";var cc=x&&curCust(x);$("ff3").value=cc?cc.id:"";
+    /* เครื่องที่ยังไม่มีลูกค้าแต่เคยพิมพ์สถานที่ไว้: แสดงให้เห็น และเลือกให้ถ้าลูกค้ามีที่ชื่อเดียวกัน */
+    $("ff2Old").textContent=x&&!cc&&x.site?"สถานที่ที่เคยพิมพ์ไว้: "+x.site:"";
+    ($("ff3").onchange=function(){var c=L.cust[$("ff3").value];fillSite("ff2",c,c&&x&&(!cc||cc.id===c.id)?siteIn(c,x.site):"")})();
+    bindPicker("pk")}
   if(kind==="part"&&id){$("mtAdd").onclick=addMeter;$("flAdd").onclick=addFault}
-  if(kind==="cust"&&id){$("inkAdd").onclick=addInk}
+  if(kind==="cust"&&id){$("siAdd").onclick=addCustSite}
   fillHistories();
   $("btnDel").style.display=id?"":"none"; $("formErr").textContent="";
   if(!$("dlgForm").open) $("dlgForm").showModal();
@@ -962,20 +1034,69 @@ function addFault(){
   db.faults.push({id:uid(),partId:editing.id,text:t,ts:Date.now()});
   persist();$("flT").value="";$("formErr").textContent="";fillHistories();render();toast("บันทึกอาการเสียแล้ว");
 }
-function inkRows(cid){
-  var ik=g(L.inkByCust,cid);
-  if(!ik.length) return '<div class="cnt">ยังไม่มีหมึกสำรอง</div>';
-  return ik.map(function(i){
-    return '<div class="ir"><span class="im">'+esc(i.model)+'</span><input type="number" step="any" min="0" value="'+esc(i.qty)+'" data-inkq="'+i.id+'" aria-label="จำนวน '+esc(i.model)+'"><button class="btn small danger" type="button" data-inkdel="'+i.id+'" aria-label="ลบ '+esc(i.model)+'">ลบ</button></div>';
+/* หน้าลูกค้า: การ์ดละ 1 สถานที่ */
+function siteCards(c){
+  var ms=curMachines(c).sort(function(a,b){return cmpTh(a.code,b.code)}), gs=siteGroups(c);
+  if(!gs.length) gs=[""]; /* ลูกค้าที่ยังไม่มีสถานที่ ยังเพิ่มเครื่องและหมึกได้ */
+  return gs.map(function(st){
+    var mv=function(k,id){
+      return st||!c.sites.length?"":'<select data-mv="'+k+':'+id+'" aria-label="ย้ายไปสถานที่"><option value="">ย้ายไปที่…</option>'+sitesOf(c).map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'</select>'};
+    var mr=ms.filter(function(m){return (m.site||"")===st}).map(function(m){return '<div class="ir"><span class="im">'+esc(m.code)+(m.model?' <span class="sub">'+esc(m.model)+'</span>':'')+'</span>'+mv("mach",m.id)+'</div>'}).join("");
+    var ir=siteInks(c.id,st).map(function(i){
+      return '<div class="ir"><span class="im">'+esc(i.model)+'</span>'+mv("ink",i.id)+'<input type="number" step="any" min="0" value="'+esc(i.qty)+'" data-inkq="'+i.id+'" aria-label="จำนวน '+esc(i.model)+'"><button class="btn small danger" type="button" data-inkdel="'+i.id+'" aria-label="ลบ '+esc(i.model)+'">ลบ</button></div>'}).join("");
+    return '<div class="site" data-site="'+esc(st)+'"><div class="sh"><b>'+(st?esc(st):NOSITE)+'</b>'+(st?'<span><button class="btn small" type="button" data-si="name">แก้ชื่อ</button><button class="btn small danger" type="button" data-si="del">ลบ</button></span>':'')+'</div>'+
+      '<h4>เครื่อง</h4><div class="logbox">'+(mr||'<div class="cnt">ยังไม่มีเครื่อง</div>')+'</div><button class="btn small" type="button" data-si="mach">+ เพิ่มเครื่อง</button>'+
+      '<h4>หมึกสำรอง</h4><div class="logbox">'+(ir||'<div class="cnt">ยังไม่มีหมึกสำรอง</div>')+'</div>'+
+      '<div class="addrow"><input type="text" class="inkM" placeholder="รุ่นหมึก" aria-label="รุ่นหมึก" autocomplete="off"><input type="number" step="any" min="0" class="inkQ" placeholder="จำนวน" aria-label="จำนวน" inputmode="decimal"><button class="btn small" type="button" data-si="ink">เพิ่มหมึก</button></div></div>';
   }).join("");
 }
-function addInk(){
-  var m=$("inkM").value.trim(), q=parseFloat($("inkQ").value);
-  if(!m){$("formErr").textContent="กรุณากรอกรุ่นหมึก";return}
-  if(!isFinite(q)||q<0){$("formErr").textContent="กรุณากรอกจำนวนเป็นตัวเลข";return}
-  if(db.inks.some(function(i){return i.customerId===editing.id&&i.model.toLowerCase()===m.toLowerCase()})){$("formErr").textContent="มีรุ่นหมึกนี้แล้ว แก้จำนวนในรายการด้านล่างได้เลย";return}
-  db.inks.push({id:uid(),customerId:editing.id,model:m,qty:q});
-  persist();$("inkM").value="";$("inkQ").value="";$("formErr").textContent="";fillHistories();render();toast("เพิ่มหมึกสำรองแล้ว");$("inkM").focus();
+function siteDone(msg){persist();$("formErr").textContent="";fillHistories();render();toast(msg)}
+function addCustSite(){
+  build();
+  var c=L.cust[editing.id], t=siteTxt($("siN").value);
+  if(!t){alert("กรุณาพิมพ์ชื่อสถานที่");return}
+  if(siteIn(c,t)){alert("ลูกค้ารายนี้มีสถานที่ชื่อนี้อยู่แล้ว");return}
+  addSite(c,t); $("siN").value=""; siteDone("เพิ่มสถานที่แล้ว");
+}
+function renameSite(c,st){
+  var t=prompt("ชื่อสถานที่",st); if(t==null) return;
+  t=siteTxt(t); if(!t||t===st) return;
+  var had=siteIn(c,t);
+  if(had&&had!==st){alert("มีสถานที่ชื่อ “"+had+"” อยู่แล้ว ถ้าเป็นที่เดียวกัน ให้ย้ายเครื่องและหมึกไปที่นั้น แล้วลบสถานที่นี้");return}
+  curMachines(c).forEach(function(m){if(m.site===st)m.site=t});
+  siteInks(c.id,st).forEach(function(i){i.site=t});
+  c.sites=c.sites.map(function(x){return x===st?t:x}); siteDone("แก้ชื่อสถานที่แล้ว");
+}
+function delSite(c,st){
+  if(curMachines(c).some(function(m){return m.site===st})||siteInks(c.id,st).length){alert("ลบไม่ได้ เพราะยังมีเครื่องหรือหมึกอยู่ที่ “"+st+"” กรุณาย้ายเครื่องและลบรายการหมึกออกก่อน");return}
+  if(!confirm("ลบสถานที่ “"+st+"”?")) return;
+  c.sites=c.sites.filter(function(x){return x!==st}); siteDone("ลบสถานที่แล้ว");
+}
+function moveToSite(key,st){
+  var k=key.split(":"), x=(k[0]==="ink"?db.inks:db.machines).find(function(e){return e.id===k[1]}); if(!x||!st) return;
+  if(k[0]==="ink"&&siteInks(x.customerId,st).some(function(i){return lc(i.model,x.model)})){alert("ที่ “"+st+"” มีหมึกรุ่น “"+x.model+"” อยู่แล้ว ให้แก้จำนวนที่นั้น แล้วลบรายการนี้");fillHistories();return}
+  x.site=st; siteDone("ย้ายไป “"+st+"” แล้ว");
+}
+/* เพิ่มหมึก ใช้ทั้งหน้าลูกค้าและรายงานบริการ ; คืนข้อความเมื่อผิด */
+function pushInk(cid,site,model,qty){
+  var m=model.trim(), q=parseFloat(qty);
+  if(!m) return "กรุณากรอกรุ่นหมึก";
+  if(!isFinite(q)||q<0) return "กรุณากรอกจำนวนเป็นตัวเลข";
+  if(db.inks.some(function(i){return i.customerId===cid&&(i.site||"")===site&&lc(i.model,m)})) return "มีรุ่นหมึกนี้แล้ว แก้จำนวนในรายการได้เลย";
+  db.inks.push({id:uid(),customerId:cid,site:site,model:m,qty:q}); return "";
+}
+function siteCardOf(st){return Array.from($("hSites").children).find(function(x){return x.dataset.site===st})}
+function siteAct(card,act){
+  build();
+  var c=L.cust[editing.id], st=card.dataset.site; if(!c) return;
+  if(act==="name") renameSite(c,st);
+  else if(act==="del") delSite(c,st);
+  else if(act==="mach") openSvMachDlg({cid:c.id,site:st});
+  else{
+    var err=pushInk(c.id,st,card.querySelector(".inkM").value,card.querySelector(".inkQ").value);
+    if(err){alert(err);return}
+    siteDone("เพิ่มหมึกสำรองแล้ว"); siteCardOf(st).querySelector(".inkM").focus();
+  }
 }
 function setInkQty(id,val){
   var i=db.inks.find(function(x){return x.id===id}), q=parseFloat(val);
@@ -1066,8 +1187,8 @@ function saveForm(){
   build();
   var same=function(a,b){return String(a).toLowerCase()===String(b).toLowerCase()};
   if(k==="cust"){
-    if(db.customers.some(function(c){return c.id!==id&&same(c.name,v1)})) err="มีลูกค้าชื่อนี้อยู่แล้ว";
-    else if(id) L.cust[id].name=v1; else db.customers.push({id:uid(),name:v1});
+    if(db.customers.some(function(c){return c.id!==id&&same(c.name,v1)})) err="มีลูกค้าชื่อนี้อยู่แล้ว ถ้าเป็นลูกค้ารายเดียวกันแต่คนละสถานที่ ให้เปิดลูกค้ารายเดิมแล้วกด “เพิ่มสถานที่”";
+    else if(id) L.cust[id].name=v1; else db.customers.push({id:uid(),name:v1,sites:[]});
   }else if(k==="part"){
     if(db.parts.some(function(p){return p.id!==id&&same(p.code,v1)})) err="รหัสอะไหล่นี้มีอยู่แล้ว";
     else{
@@ -1088,15 +1209,17 @@ function saveForm(){
       }
     }
   }else{
+    var mcu=L.cust[$("ff3").value]||null, site=mcu?siteVal("ff2",mcu):"";
     if(db.machines.some(function(m){return m.id!==id&&same(m.code,v1)})) err="รหัสเครื่องนี้มีอยู่แล้ว";
+    else if(site==null) err="กรุณาพิมพ์ชื่อสถานที่ใหม่";
     else{
       var moves=[];
       picked.forEach(function(pid){var e=L.mpCur[pid];if(e&&e.machineId!==id&&L.part[pid]&&L.mach[e.machineId])moves.push(L.part[pid].code+" (จาก "+L.mach[e.machineId].code+")")});
       if(moves.length&&!confirm("อะไหล่ต่อไปนี้ติดตั้งอยู่ที่เครื่องอื่น จะย้ายมาเครื่องนี้ และเก็บประวัติเครื่องเดิมไว้:\n\n"+moves.join("\n")+"\n\nดำเนินการต่อหรือไม่?")) return;
-      var m=id?L.mach[id]:null, site=$("ff2").value.trim(), model=$("ff5").value.trim();
+      var m=id?L.mach[id]:null, model=$("ff5").value.trim();
       var had=m?curParts(m).map(function(p){return p.id}):[];
-      if(m){m.code=v1;m.site=site;m.model=model}else{m={id:uid(),code:v1,model:model,site:site};db.machines.push(m)}
-      setMachineCustomer(m.id,$("ff3").value||null,now);
+      if(m){m.code=v1;m.model=model}else{m={id:uid(),code:v1,model:model,site:""};db.machines.push(m)}
+      setMachineCustomer(m.id,mcu?mcu.id:null,now); if(mcu) m.site=site;
       had.forEach(function(pid){if(!picked.has(pid))setPartMachine(pid,null,now)});
       /* กฎเดียวกับหน้าอะไหล่: ตัวที่ติ๊กเพิ่มแทนตัวเดิมประเภทเดียวกันที่ใส่อยู่ก่อน (ตัวที่ติ๊กเพิ่มพร้อมกันไม่แทนกันเอง) */
       var stay=had.filter(function(pid){return picked.has(pid)}), tyOf=function(pid){return String(L.part[pid].type||"").trim().toLowerCase()};
@@ -1124,7 +1247,7 @@ function askDeleteItem(){
   var k=editing.kind, id=editing.id; build();
   var x={cust:L.cust,part:L.part,mach:L.mach}[k][id]; if(!x) return;
   delCtx={kind:k,id:id};
-  $("pwInfo").textContent=(k==="cust"?"ลบลูกค้า “"+x.name+"” — ประวัติการใช้เครื่องและรายการหมึกสำรองของลูกค้ารายนี้จะถูกลบด้วย (ตัวเครื่องไม่ถูกลบ)":
+  $("pwInfo").textContent=(k==="cust"?"ลบลูกค้า “"+x.name+"” — สถานที่ ประวัติการใช้เครื่อง และรายการหมึกสำรองของลูกค้ารายนี้จะถูกลบด้วย (ตัวเครื่องไม่ถูกลบ)":
     k==="part"?"ลบอะไหล่ “"+x.code+"” — ประวัติการติดตั้ง เลขมิเตอร์ และอาการเสียของอะไหล่ตัวนี้จะถูกลบด้วย":
     "ลบเครื่อง “"+x.code+"” — ประวัติลูกค้าและประวัติอะไหล่ของเครื่องนี้จะถูกลบด้วย (ตัวอะไหล่ไม่ถูกลบ)")+
     " และกู้คืนไม่ได้"+(syncCfg()?" · เครื่องอื่นที่ใช้ข้อมูลร่วมกันจะถูกลบตาม":"");
@@ -1133,6 +1256,7 @@ function askDeleteItem(){
 }
 function deleteItem(k,id){
   if(k==="cust"){
+    db.mc.forEach(function(e){var m=e.customerId===id&&e.to==null&&db.machines.find(function(x){return x.id===e.machineId});if(m)m.site=""});
     db.mc=db.mc.filter(function(e){return e.customerId!==id});
     db.inks=db.inks.filter(function(e){return e.customerId!==id});
     db.customers=db.customers.filter(function(x){return x.id!==id});
@@ -1184,8 +1308,11 @@ function exportCsv(){
   }
   if(tab==="cust"){
     var cr=[];
-    db.customers.forEach(function(c){var ik=g(L.inkByCust,c.id);if(!ik.length)cr.push([c.name,"",""]);else ik.forEach(function(i){cr.push([c.name,i.model,i.qty])})});
-    saveCsv("ลูกค้า",[["ชื่อลูกค้า","รุ่นหมึกสำรอง","จำนวน"]].concat(cr));
+    db.customers.forEach(function(c){var ik=g(L.inkByCust,c.id);
+      ik.forEach(function(i){cr.push([c.name,i.model,i.qty,i.site||""])});
+      sitesOf(c).forEach(function(st){if(!siteInks(c.id,st).length)cr.push([c.name,"","",st])});
+      if(!ik.length&&!c.sites.length)cr.push([c.name,"","",""])});
+    saveCsv("ลูกค้า",[["ชื่อลูกค้า","รุ่นหมึกสำรอง","จำนวน","สถานที่"]].concat(cr));
   }
   else if(tab==="part") saveCsv("อะไหล่",[["รหัสอะไหล่","ประเภทอะไหล่","ติดตั้งอยู่ที่เครื่อง","เลขมิเตอร์ล่าสุด","วันที่เลขมิเตอร์","อาการเสียล่าสุด","วันที่อาการเสีย"]].concat(db.parts.map(function(p){
     var m=curMach(p),lm=g(L.metByPart,p.id)[0],lf=g(L.fltByPart,p.id)[0];
@@ -1216,19 +1343,20 @@ function importCsv(text){
     var a=(r[0]||"").trim(); if(!a) return;
     if(tab==="cust"){
       var cu=db.customers.find(function(c){return lc(c.name,a)});
-      if(!cu){cu={id:uid(),name:a};db.customers.push(cu)}
+      if(!cu){cu={id:uid(),name:a,sites:[]};db.customers.push(cu)}
+      var st=addSite(cu,r[3]); /* ไฟล์รุ่นเก่าไม่มีช่องนี้ = ยังไม่ระบุสถานที่ */
       var im=(r[1]||"").trim();
       if(im){var iq=parseFloat(r[2]);if(!isFinite(iq)||iq<0)iq=0;
-        var ex=db.inks.find(function(i){return i.customerId===cu.id&&lc(i.model,im)});
-        if(ex)ex.qty=iq;else db.inks.push({id:uid(),customerId:cu.id,model:im,qty:iq})}
+        var ex=db.inks.find(function(i){return i.customerId===cu.id&&(i.site||"")===st&&lc(i.model,im)});
+        if(ex)ex.qty=iq;else db.inks.push({id:uid(),customerId:cu.id,site:st,model:im,qty:iq})}
       n++;
     }else if(tab==="part"){
       var p=ensurePart(a); if((r[1]||"").trim()) p.type=r[1].trim();
       var mc=(r[2]||"").trim(); if(mc) setPartMachine(p.id,ensureMach(mc).id,now); n++;
     }else{
-      var m=ensureMach(a); if(o&&(r[1]||"").trim()) m.model=r[1].trim(); if((r[1+o]||"").trim()) m.site=r[1+o].trim();
-      var cn=(r[2+o]||"").trim();
-      if(cn){var c=db.customers.find(function(x){return lc(x.name,cn)});if(!c){c={id:uid(),name:cn};db.customers.push(c)}setMachineCustomer(m.id,c.id,now)}
+      var m=ensureMach(a); if(o&&(r[1]||"").trim()) m.model=r[1].trim(); var cn=(r[2+o]||"").trim();
+      if(cn){var c=db.customers.find(function(x){return lc(x.name,cn)});if(!c){c={id:uid(),name:cn,sites:[]};db.customers.push(c)}setMachineCustomer(m.id,c.id,now)}
+      if((r[1+o]||"").trim()) m.site=r[1+o].trim();
       splitList(r[3+o]).forEach(function(pc){setPartMachine(ensurePart(pc).id,m.id,now)}); n++;
     }
   });
@@ -1278,11 +1406,13 @@ $("dlgSwap").addEventListener("close",nextSwap);
 $("dlgSwap").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="radio"){e.preventDefault();saveSwap()}});
 $("formBody").addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.inkq)setInkQty(t.dataset.inkq,t.value)});
 $("formBody").addEventListener("click",function(e){var b=e.target.closest("button[data-inkdel]");if(b)delInk(b.dataset.inkdel)});
+$("formBody").addEventListener("click",function(e){var b=e.target.closest("button[data-si]");if(b)siteAct(b.closest(".site"),b.dataset.si)});
+$("formBody").addEventListener("change",function(e){if(e.target.dataset&&e.target.dataset.mv)moveToSite(e.target.dataset.mv,e.target.value)});
 $("dlgForm").addEventListener("keydown",function(e){
   if(e.key!=="Enter") return;
   var t=e.target; if(t.tagName!=="INPUT"||(t.type!=="text"&&t.type!=="number")||t.closest(".picker")) return;
   e.preventDefault();
-  if(t.id==="mtV"||t.id==="mtN") addMeter(); else if(t.id==="flT") addFault(); else if(t.id==="inkM"||t.id==="inkQ") addInk(); else if(t.dataset&&t.dataset.inkq) t.blur(); else saveForm();
+  if(t.id==="mtV"||t.id==="mtN") addMeter(); else if(t.id==="flT") addFault(); else if(t.id==="siN") addCustSite(); else if(t.matches(".inkM,.inkQ")) siteAct(t.closest(".site"),"ink"); else if(t.dataset&&t.dataset.inkq) t.blur(); else saveForm();
 });
 $("btnCsv").onclick=exportCsv;
 $("btnHistCsv").onclick=exportHistory;
@@ -1305,7 +1435,7 @@ function openItem(kind,id){if(kind==="svc")openSvView(id);else openForm(kind,id)
 
 function openSv(){
   build();
-  sv={code:svCode(svNext()),customerId:"",machineId:"",origMachineId:"",meter:"",note:"",swaps:{}};
+  sv={code:svCode(svNext()),customerId:"",machineId:"",origMachineId:"",site:"",meter:"",note:"",swaps:{}};
   drawSv(); if(!$("dlgSv").open) $("dlgSv").showModal();
 }
 function drawSv(){
@@ -1314,7 +1444,7 @@ function drawSv(){
   $("svBody").innerHTML=
     '<div class="svh"><div><h2 style="margin:0">รายงานการบริการ</h2><div class="note">กด “บันทึก” เมื่อกรอกเสร็จ ระบบจึงจะปรับข้อมูลเครื่อง/อะไหล่ตามที่เลือกไว้</div></div><div class="svcode">'+esc(sv.code)+'</div></div>'+
     '<div class="svsec"><h3>1. ลูกค้า</h3><label for="svCustQ">ค้นหาชื่อลูกค้า</label><input type="text" id="svCustQ" autocomplete="off" placeholder="พิมพ์ชื่อลูกค้า แล้วเลือกจากรายการด้านล่าง (หรือกด Enter เลือกรายแรก)"><label for="svCust" style="margin-top:10px">เลือกลูกค้า</label><select id="svCust" aria-label="ลูกค้า"></select><p class="note" id="svCustCnt"></p><div id="svCustInfo"></div></div>'+
-    '<div class="svsec"><h3>2. เครื่อง</h3><div id="svMachBox"></div></div>'+
+    '<div class="svsec"><h3>2. เครื่อง</h3><div id="svMachBox"></div><div id="svInkBox"></div></div>'+
     '<div class="svsec"><h3>3. มิเตอร์ของการบริการนี้ (ผูกกับ '+esc(sv.code)+')</h3><div class="fgrid"><div><label for="svMeter">เลขมิเตอร์เครื่อง ณ วันตรวจเช็ค *</label><input type="number" step="any" min="0" id="svMeter" inputmode="decimal"></div>'+
       '<div class="full"><label for="svNote">หมายเหตุ / ผลการตรวจเช็ค</label><textarea id="svNote" rows="2"></textarea></div></div></div>'+
     '<div class="svsec"><h3>4. อะไหล่ในเครื่อง</h3><div id="svParts"></div></div>'+
@@ -1330,7 +1460,13 @@ function drawSv(){
   $("svSave").onclick=saveSv; $("svPdf").onclick=printDraft;
   drawSvCust(); drawSvMach(); drawSvParts();
 }
-function drawSvMach(){
+/* สถานที่ของรายงานนี้: เครื่องที่มาแทนใช้ที่เดิมของเครื่องเก่า ; ถ้าเดิมไม่มีเครื่อง ใช้ที่ที่เลือกตอนกำหนดเครื่อง */
+function svSite(){
+  var o=L.mach[sv.origMachineId]; if(o) return o.site||"";
+  return sv.machineId&&!sv.origMachineId?sv.site:"";
+}
+function drawSvMach(){drawSvMachBox();drawSvInk()}
+function drawSvMachBox(){
   var c=L.cust[sv.customerId], box=$("svMachBox");
   if(!c){box.innerHTML='<p class="note">เลือกลูกค้าก่อน</p>';return}
   var m=L.mach[sv.machineId], changed=sv.machineId!==sv.origMachineId, h="";
@@ -1341,11 +1477,11 @@ function drawSvMach(){
     if(!ms.length) h+='<p class="note">ลูกค้ารายนี้ยังไม่มีเครื่อง ใช้ปุ่ม “กำหนดเครื่อง” เพื่อเลือกเครื่องจากระบบ</p>';
   }
   if(m){
-    h+='<div class="mcard"><div><small>รหัสเครื่อง</small><b>'+esc(m.code)+'</b></div><div><small>รุ่นเครื่อง</small><b>'+(m.model?esc(m.model):'-')+'</b></div><div><small>สถานที่ติดตั้ง</small><b>'+(m.site?esc(m.site):'-')+'</b></div></div>';
+    h+='<div class="mcard"><div><small>รหัสเครื่อง</small><b>'+esc(m.code)+'</b></div><div><small>รุ่นเครื่อง</small><b>'+(m.model?esc(m.model):'-')+'</b></div><div><small>สถานที่ติดตั้ง</small><b>'+(esc(svSite())||'-')+'</b></div></div>';
   }
   if(changed&&m){
     var om=L.mach[sv.origMachineId], oc=curCust(m);
-    h+='<div class="banner">'+(om?'เปลี่ยนเครื่อง: <b>'+esc(om.code)+'</b> → <b>'+esc(m.code)+'</b> · เมื่อกดบันทึก เครื่อง <b>'+esc(om.code)+'</b> จะถูกเปลี่ยนเป็น “ยังไม่ระบุลูกค้า”':'กำหนดเครื่อง <b>'+esc(m.code)+'</b> ให้ลูกค้ารายนี้')+
+    h+='<div class="banner">'+(om?'เปลี่ยนเครื่อง: <b>'+esc(om.code)+'</b> → <b>'+esc(m.code)+'</b> · เมื่อกดบันทึก เครื่อง <b>'+esc(om.code)+'</b> จะถูกเปลี่ยนเป็น “ยังไม่ระบุลูกค้า”'+(om.site?' และเครื่อง <b>'+esc(m.code)+'</b> จะใช้สถานที่ <b>'+esc(om.site)+'</b> แทน':''):'กำหนดเครื่อง <b>'+esc(m.code)+'</b> ให้ลูกค้ารายนี้')+
       (oc&&oc.id!==c.id?' · เครื่อง '+esc(m.code)+' เดิมอยู่กับลูกค้า <b>'+esc(oc.name)+'</b> จะถูกย้ายมาลูกค้ารายนี้':'')+'</div>';
   }
   h+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-svmach="change">'+(m?'เปลี่ยนเครื่อง':'กำหนดเครื่อง')+'</button>'+(changed?'<button class="btn small" type="button" data-svmach="undo">ยกเลิกการเปลี่ยนเครื่อง</button>':'')+'</div>';
@@ -1404,8 +1540,8 @@ function buildSnap(){
     if(r.isNew) o.replaced={code:r.replaced.part.code,type:r.replaced.part.type||"",meter:r.replaced.meter,meterTs:r.replaced.meterTs,result:r.replaced.result,fault:r.replaced.fault||""};
     return o;
   });
-  return {customer:{name:c?c.name:"",inks:c?g(L.inkByCust,c.id).map(function(i){return {model:i.model,qty:i.qty}}):[]},
-    machine:mk(m),machineFrom:mk(om),machineChanged:changed,meter:numOrNull(sv.meter),note:(sv.note||"").trim(),rows:rows};
+  return {customer:{name:c?c.name:"",inks:c?siteInks(c.id,svSite()).map(function(i){return {model:i.model,qty:i.qty}}):[]},
+    machine:m?{code:m.code,model:m.model||"",site:svSite()}:null,machineFrom:mk(om),machineChanged:changed,meter:numOrNull(sv.meter),note:(sv.note||"").trim(),rows:rows};
 }
 var SIGN_WHO={prov:"ผู้ให้บริการ",recv:"ผู้รับบริการ"};
 function signHtml(who,sg){
@@ -1483,8 +1619,9 @@ function saveSv(){
   if(err){$("svErr").textContent=err;return}
   var now=Date.now(), snap=buildSnap(); snap.ts=now;
   if(sv.machineId!==sv.origMachineId){
+    var site=svSite();
     if(sv.origMachineId) setMachineCustomer(sv.origMachineId,null,now);
-    setMachineCustomer(sv.machineId,sv.customerId,now);
+    setMachineCustomer(sv.machineId,sv.customerId,now); L.mach[sv.machineId].site=site;
   }
   applySwaps(A,now);
   var rep={id:uid(),code:sv.code,ts:now,customerId:sv.customerId,machineId:sv.machineId,meter:A,note:(sv.note||"").trim(),snap:snap};
@@ -1651,7 +1788,7 @@ $("svBody").addEventListener("click",function(e){
   else if(b.dataset.svmach==="undo"){syncSv();sv.machineId=sv.origMachineId;sv.swaps={};build();drawSvMach();drawSvParts()}
   else if(b.dataset.svsw) openSvPartDlg(b.dataset.svsw);
   else if(b.dataset.svundo){delete sv.swaps[b.dataset.svundo];drawSvParts()}
-  else if(b.dataset.svinkdel){var ik=db.inks.find(function(x){return x.id===b.dataset.svinkdel});if(ik&&confirm("ลบหมึกรุ่น “"+ik.model+"” ออกจากรายการหมึกสำรอง?")){db.inks=db.inks.filter(function(x){return x.id!==ik.id});persist();build();drawSvCust();render();toast("ลบแล้ว")}}
+  else if(b.dataset.svinkdel){var ik=db.inks.find(function(x){return x.id===b.dataset.svinkdel});if(ik&&confirm("ลบหมึกรุ่น “"+ik.model+"” ออกจากรายการหมึกสำรอง?")){db.inks=db.inks.filter(function(x){return x.id!==ik.id});persist();build();drawSvInk();render();toast("ลบแล้ว")}}
 });
 $("smOk").onclick=confirmSvMach;
 $("smCancel").onclick=function(){$("dlgSvMach").close()};
@@ -1680,30 +1817,26 @@ function svPickCust(id){
   if(c){var ms=curMachines(c); if(ms.length===1){sv.machineId=sv.origMachineId=ms[0].id}}
   svCustFill(); drawSvCust(); drawSvMach(); drawSvParts();
 }
-function svInkRows(cid){
-  var ik=g(L.inkByCust,cid);
-  if(!ik.length) return '<div class="cnt">ยังไม่มีหมึกสำรอง</div>';
-  return ik.map(function(i){
-    return '<div class="ir"><span class="im">'+esc(i.model)+'</span><input type="number" step="any" min="0" value="'+esc(i.qty)+'" data-svinkq="'+i.id+'" aria-label="จำนวน '+esc(i.model)+'"><button class="btn small danger" type="button" data-svinkdel="'+i.id+'">ลบ</button></div>';
-  }).join("");
-}
 function drawSvCust(){
   var c=L.cust[sv.customerId], box=$("svCustInfo");
-  if(!c){box.innerHTML='<p class="note">เลือกลูกค้าเพื่อดูสถานที่ติดตั้งและหมึกสำรอง</p>';return}
-  var sites=Array.from(new Set(curMachines(c).map(function(m){return m.site}).filter(Boolean)));
-  box.innerHTML='<div class="kv"><span>สถานที่ติดตั้ง</span><b>'+(sites.length?esc(sites.join(" · ")):'<span class="none">ไม่ระบุ</span>')+'</b></div>'+
-    '<div class="kv" style="align-items:flex-start"><span>หมึกสำรอง</span><div style="flex:1;min-width:260px"><div class="logbox" id="svInkList">'+svInkRows(c.id)+'</div>'+
+  if(!c){box.innerHTML='<p class="note">เลือกลูกค้าเพื่อดูสถานที่ติดตั้ง</p>';return}
+  box.innerHTML='<div class="kv"><span>สถานที่</span><b>'+(c.sites.length?esc(sitesOf(c).join(" · ")):'<span class="none">ไม่ระบุ</span>')+'</b></div>';
+}
+/* หมึกสำรองเฉพาะสถานที่ที่เครื่องนี้ติดตั้ง */
+function drawSvInk(){
+  var c=L.cust[sv.customerId], box=$("svInkBox"); if(!box) return;
+  if(!c||!sv.machineId){box.innerHTML="";return}
+  var st=svSite(), ik=siteInks(c.id,st), lost=st?siteInks(c.id,"").length:0;
+  box.innerHTML='<div class="kv" style="align-items:flex-start;margin-top:12px"><span>หมึกสำรอง</span><div style="flex:1;min-width:260px"><p class="note" style="margin:0 0 6px">ที่ <b>'+(esc(st)||NOSITE)+'</b></p><div class="logbox" id="svInkList">'+
+    (ik.length?ik.map(function(i){return '<div class="ir"><span class="im">'+esc(i.model)+'</span><input type="number" step="any" min="0" value="'+esc(i.qty)+'" data-svinkq="'+i.id+'" aria-label="จำนวน '+esc(i.model)+'"><button class="btn small danger" type="button" data-svinkdel="'+i.id+'">ลบ</button></div>'}).join(""):'<div class="cnt">ยังไม่มีหมึกสำรอง</div>')+'</div>'+
     '<div class="addrow" style="margin-top:8px"><input type="text" id="svInkM" placeholder="รุ่นหมึก" autocomplete="off"><input type="number" step="any" min="0" id="svInkQ" placeholder="จำนวน" inputmode="decimal"><button class="btn small" type="button" id="svInkAdd">เพิ่มหมึก</button></div>'+
-    '<p class="note">เพิ่ม/แก้จำนวน/ลบได้ที่นี่ และบันทึกให้ลูกค้ารายนี้ทันที</p></div></div>';
+    '<p class="note">เพิ่ม/แก้จำนวน/ลบได้ที่นี่ และบันทึกให้สถานที่นี้ทันที'+(lost?' · ลูกค้ารายนี้ยังมีหมึก '+lost+' รุ่นที่ยังไม่ระบุสถานที่ ย้ายได้ที่หน้าลูกค้า':'')+'</p></div></div>';
   $("svInkAdd").onclick=svInkAdd;
 }
 function svInkAdd(){
-  var m=$("svInkM").value.trim(), q=parseFloat($("svInkQ").value);
-  if(!m){$("svErr").textContent="กรุณากรอกรุ่นหมึก";return}
-  if(!isFinite(q)||q<0){$("svErr").textContent="กรุณากรอกจำนวนเป็นตัวเลข";return}
-  if(db.inks.some(function(i){return i.customerId===sv.customerId&&i.model.toLowerCase()===m.toLowerCase()})){$("svErr").textContent="มีรุ่นหมึกนี้แล้ว แก้จำนวนในรายการได้เลย";return}
-  db.inks.push({id:uid(),customerId:sv.customerId,model:m,qty:q});
-  persist(); $("svErr").textContent=""; build(); drawSvCust(); render(); toast("เพิ่มหมึกสำรองแล้ว"); $("svInkM").focus();
+  var err=pushInk(sv.customerId,svSite(),$("svInkM").value,$("svInkQ").value);
+  if(err){$("svErr").textContent=err;return}
+  persist(); $("svErr").textContent=""; build(); drawSvCust(); drawSvInk(); render(); toast("เพิ่มหมึกสำรองแล้ว"); $("svInkM").focus();
 }
 
 /* ---- shared: searchable select ---- */
@@ -1722,33 +1855,43 @@ function setSvMode(pre,mode){
 function svMode(pre){return document.querySelector('input[name="'+pre+'Mode"]:checked').value}
 
 /* ---- change machine ---- */
-var smItems=[];
-function openSvMachDlg(){
-  syncSv(); build();
-  var cur=L.mach[sv.machineId], orig=L.mach[sv.origMachineId];
-  smItems=db.machines.filter(function(m){return m.id!==sv.machineId&&!curCust(m)}).sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(m){
+/* ใช้สองที่: เปลี่ยนเครื่องในรายงานบริการ (smAt=null) และเพิ่มเครื่องให้สถานที่จากหน้าลูกค้า (smAt={cid,site}) */
+var smItems=[], smAt=null;
+function openSvMachDlg(at){
+  smAt=at||null; if(!smAt) syncSv(); build();
+  var cur=!smAt&&L.mach[sv.machineId], orig=!smAt&&L.mach[sv.origMachineId], cu=L.cust[smAt?smAt.cid:sv.customerId], pickSite=!smAt&&!orig;
+  smItems=db.machines.filter(function(m){return (!cur||m.id!==cur.id)&&!curCust(m)}).sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(m){
     return {v:m.id,label:m.code+(m.model?" · "+m.model:"")+(m.site?" · "+m.site:""),h:m.code.toLowerCase()};
   });
-  $("smInfo").innerHTML=(cur?'เครื่องปัจจุบัน: <b>'+esc(cur.code)+'</b><br>':'')+'แสดงเฉพาะเครื่องที่ยังไม่ได้ติดตั้งที่ลูกค้ารายใด'+(orig?' · เมื่อกดบันทึกรายงาน เครื่อง <b>'+esc(orig.code)+'</b> จะถูกเปลี่ยนเป็น “ยังไม่ระบุลูกค้า”':'');
+  $("smTitle").textContent=smAt?"เพิ่มเครื่อง":orig?"เปลี่ยนเครื่อง":"กำหนดเครื่อง";
+  $("smSiteRow").style.display=pickSite?"":"none";
+  if(pickSite) fillSite("smSite",cu,sv.machineId?siteIn(cu,sv.site):cu.sites.length===1?cu.sites[0]:"");
+  $("smNote").textContent=smAt?"เครื่องใหม่จะถูกเพิ่มเข้าระบบและผูกกับลูกค้าทันทีที่กด “ตกลง”":"เครื่องใหม่จะถูกเพิ่มเข้าระบบทันทีที่กด “ตกลง” และผูกกับลูกค้าเมื่อกดบันทึกรายงาน";
+  $("smInfo").innerHTML=(smAt?'ลูกค้า <b>'+esc(cu.name)+'</b> · สถานที่ <b>'+(esc(smAt.site)||NOSITE)+'</b><br>':'')+(cur?'เครื่องปัจจุบัน: <b>'+esc(cur.code)+'</b><br>':'')+'แสดงเฉพาะเครื่องที่ยังไม่ได้ติดตั้งที่ลูกค้ารายใด'+(orig?' · เมื่อกดบันทึกรายงาน เครื่อง <b>'+esc(orig.code)+'</b> จะถูกเปลี่ยนเป็น “ยังไม่ระบุลูกค้า”'+(orig.site?' และเครื่องที่มาแทนจะใช้สถานที่ <b>'+esc(orig.site)+'</b>':''):'');
   $("smQ").value=""; fillSel($("smSel"),$("smCnt"),smItems,"");
-  ["smNCode","smNModel","smNSite"].forEach(function(id){$(id).value=""});
+  ["smNCode","smNModel"].forEach(function(id){$(id).value=""});
   $("smErr").textContent=""; setSvMode("sm",smItems.length?"pick":"new");
   $("dlgSvMach").showModal(); (smItems.length?$("smQ"):$("smNCode")).focus();
 }
 function confirmSvMach(){
-  var v;
+  var v, site="", drop=function(){return !smAt&&Object.keys(sv.swaps).length&&!confirm("การเปลี่ยนอะไหล่ที่เลือกไว้ของเครื่องเดิมจะถูกยกเลิก ดำเนินการต่อหรือไม่?")};
+  if(!smAt&&!sv.origMachineId){site=siteVal("smSite",L.cust[sv.customerId]);if(site==null){$("smErr").textContent="กรุณาพิมพ์ชื่อสถานที่ใหม่";return}}
   if(svMode("sm")==="new"){
     var code=$("smNCode").value.trim();
     if(!code){$("smErr").textContent="กรุณากรอกรหัสเครื่อง";return}
     if(db.machines.some(function(m){return m.code.toLowerCase()===code.toLowerCase()})){$("smErr").textContent="รหัสเครื่องนี้มีอยู่แล้ว (ถ้ายังไม่ได้ติดตั้ง เลือกจากรายการได้)";return}
-    var nm={id:uid(),code:code,model:$("smNModel").value.trim(),site:$("smNSite").value.trim()};
-    if(Object.keys(sv.swaps).length&&!confirm("การเปลี่ยนอะไหล่ที่เลือกไว้ของเครื่องเดิมจะถูกยกเลิก ดำเนินการต่อหรือไม่?")) return;
+    var nm={id:uid(),code:code,model:$("smNModel").value.trim(),site:""};
+    if(drop()) return;
     db.machines.push(nm); persist(); v=nm.id; render();
   }else{
     v=$("smSel").value; if(!v){$("smErr").textContent="กรุณาเลือกเครื่อง หรือเลือก “เพิ่มเครื่องใหม่”";return}
-    if(Object.keys(sv.swaps).length&&!confirm("การเปลี่ยนอะไหล่ที่เลือกไว้ของเครื่องเดิมจะถูกยกเลิก ดำเนินการต่อหรือไม่?")) return;
+    if(drop()) return;
   }
-  sv.machineId=v; sv.swaps={}; $("dlgSvMach").close(); build(); drawSvMach(); drawSvParts();
+  if(smAt){
+    setMachineCustomer(v,smAt.cid,Date.now()); db.machines.find(function(m){return m.id===v}).site=smAt.site;
+    $("dlgSvMach").close(); siteDone("เพิ่มเครื่องแล้ว"); return;
+  }
+  sv.machineId=v; sv.site=site; sv.swaps={}; $("dlgSvMach").close(); build(); drawSvMach(); drawSvParts();
 }
 
 /* ---- change part ---- */
@@ -1801,7 +1944,7 @@ $("svBody").addEventListener("keydown",function(e){
 $("svBody").addEventListener("change",function(e){
   var t=e.target; if(!t.dataset||!t.dataset.svinkq) return;
   var i=db.inks.find(function(x){return x.id===t.dataset.svinkq}), q=parseFloat(t.value); if(!i) return;
-  if(!isFinite(q)||q<0){$("svErr").textContent="จำนวนต้องเป็นตัวเลขที่ไม่ติดลบ";build();drawSvCust();return}
+  if(!isFinite(q)||q<0){$("svErr").textContent="จำนวนต้องเป็นตัวเลขที่ไม่ติดลบ";build();drawSvInk();return}
   i.qty=q; persist(); $("svErr").textContent=""; render(); toast("อัปเดตจำนวนแล้ว");
 });
 
@@ -1941,6 +2084,10 @@ function merge(base,local,remote){
     local[k].forEach(function(x){l[x.id]=x});
     function take(id,r){
       var x=l[id], ls=x?JSON.stringify(x):undefined, v=ls!==b[id]?x:r;
+      if(k==="customers"&&r&&v===x&&b[id]){ /* สองเครื่องแก้สถานที่ของลูกค้ารายเดียวกันพร้อมกัน: เก็บของทั้งคู่ */
+        var bs=JSON.parse(b[id]).sites;
+        v=Object.assign({},x,{sites:r.sites.filter(function(s){return x.sites.indexOf(s)>-1||bs.indexOf(s)<0}).concat(x.sites.filter(function(s){return r.sites.indexOf(s)<0&&bs.indexOf(s)<0}))});
+      }
       if(v) out[k].push(v);
     }
     remote[k].forEach(function(x){seen[x.id]=1;take(x.id,x)});
@@ -1978,8 +2125,8 @@ function sync(){
     if(stale()) return;
     if(r.rev!==c.rev){
       if(document.querySelector("dialog[open]")){syncNote("มีข้อมูลใหม่จากเครื่องอื่น จะอัปเดตเมื่อปิดหน้าต่าง");return}
-      var remote=r.data?normalize(JSON.parse(r.data)):emptyDb(), base=c.base?JSON.parse(c.base):emptyDb();
-      db=merge(base,db,remote); repair(base);
+      var remote=r.data?normalize(JSON.parse(r.data)):emptyDb(), base=c.base?normalize(JSON.parse(c.base)):emptyDb();
+      db=normalize(merge(base,db,remote)); repair(base);
       c.rev=r.rev; c.base=JSON.stringify(remote); keepMe(c); saveCfg(c); saveLocal(); render();
     }
     var sent=JSON.stringify(normalize(db));
