@@ -30,6 +30,8 @@ h1{font-size:1.5rem;margin:0;font-weight:700}
 
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .tab{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:8px 16px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-weight:600}
+.tab b{font-weight:inherit}
+.tab .smt{display:none}
 .tab span{font-weight:400;color:var(--muted);font-size:.9rem}
 .tab[aria-selected="true"]{background:var(--steel);border-color:var(--steel);color:#fff}
 .tab[aria-selected="true"] span{color:#d4e5ef}
@@ -226,6 +228,123 @@ body.locked .wrap{display:none}
   .addrow{grid-template-columns:1fr}
 }
 @media screen and (max-width:700px){.rp table{display:block;overflow-x:auto}.rp-grid,.rp-grid3{grid-template-columns:1fr}}
+/* ---------- โทรศัพท์ ---------- */
+@media screen and (max-width:700px){
+  html{-webkit-text-size-adjust:100%}
+  .wrap{padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+  /* หัวหน้าเว็บ: ชื่อ+ผู้ใช้ ซ้าย, ปุ่มเล็กขวา, ปุ่มเพิ่มเต็มแถว */
+  header.top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 6px;margin-bottom:4px}
+  .tools,.who{display:contents}
+  h1{font-size:1.25rem;grid-column:1;grid-row:1;line-height:1.3}
+  #whoTxt{grid-column:1;grid-row:2;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #btnAdmin,#btnLogout{grid-row:1/3;align-self:center;min-height:38px;padding:4px 10px;font-size:.82rem}
+  #btnAdmin{grid-column:2} #btnLogout{grid-column:3;color:var(--muted)}
+  #btnAdd{grid-column:1/-1;grid-row:3;margin-top:12px;min-height:46px}
+  /* แท็บ: 4 ช่องเท่ากัน ค้างไว้ด้านบนตอนเลื่อน */
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:5;background:var(--paper);margin:0 -12px 4px;padding:8px 12px}
+  .tab{flex-direction:column;align-items:center;gap:0;padding:6px 2px;font-size:.92rem;line-height:1.35}
+  .tab .lgt{display:none} .tab .smt{display:inline}
+  .tab span{font-size:.72rem}
+  .finder{gap:8px;margin-bottom:10px}
+  .finder input,.finder select{min-height:46px;padding:6px 12px}
+  .finder input[type=search]{font-size:1rem}
+  .hint{display:none}
+  /* รายการ: การ์ดแยกใบ มีชื่อช่องกำกับด้านซ้าย */
+  .list{background:none;border:0;border-radius:0;overflow:visible}
+  .list .row:not(.head){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .list .row .c1{grid-column:1;grid-row:1;font-size:1.05rem;align-self:center}
+  .list .row .ce{grid-column:2;grid-row:1;margin:0}
+  .list .row .c2,.list .row .c3,.list .row .c4,.list .row .c5,.list .row .c6{grid-column:1/-1;position:relative;padding-left:84px;min-height:1.5em;font-size:.95rem}
+  .list .row .c2::before,.list .row .c3::before,.list .row .c4::before,.list .row .c5::before,.list .row .c6::before{position:absolute;left:0;top:.1em;font-size:.82rem;font-weight:400;color:var(--muted)}
+  .cust .c2::before,.part .c3::before,.svc .c4::before{content:"เครื่อง"}
+  .cust .c3::before{content:"หมึกสำรอง"}
+  .part .c2::before{content:"ประเภท"}
+  .part .c4::before,.svc .c5::before{content:"มิเตอร์"}
+  .part .c5::before{content:"อาการเสีย"}
+  .mach .c2::before{content:"รุ่น"}
+  .mach .c3::before,.svc .c3::before{content:"ลูกค้า"}
+  .mach .c4::before{content:"อะไหล่"}
+  .svc .c2::before{content:"วันที่"}
+  .svc .c6::before{content:"งานที่ทำ"}
+  .list .row .hist{grid-column:1/-1}
+  .list .empty{background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .sub{font-size:.84rem}
+  .chip,.ink{padding:2px 10px;font-size:.84rem}
+  .foot{font-size:.8rem;gap:2px 8px}
+  /* หน้าต่าง: ฟอร์มและรายงานเต็มจอ ปุ่มหลักค้างไว้ด้านล่าง */
+  #dlgForm,#dlgSv{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0}
+  #dlgForm .dlg,#dlgSv .dlg{height:100%;max-height:none;display:flex;flex-direction:column}
+  #dlgForm .dlg>*,#dlgSv .dlg>*{flex:none}
+  .dlg{padding:16px 14px 0}
+  .dlg h2{font-size:1.15rem;margin-bottom:12px}
+  .dlg .actions{position:sticky;bottom:0;z-index:4;background:#fff;border-top:1px solid var(--line);margin:auto -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));flex-wrap:nowrap}
+  .dlg .err{margin:8px 0}
+  .actions .btn{padding:8px 12px;font-size:.92rem;white-space:nowrap}
+  .fgrid{gap:14px}
+  .fgrid h3{margin:4px 0 6px}
+  .addrow{grid-template-columns:minmax(0,1fr) 84px auto}
+  .addrow .btn{white-space:nowrap;padding:8px 12px;font-size:.92rem;min-height:42px}
+  .addrow:has(#mtV){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #mtAdd{grid-column:1/-1}
+  .lr{flex-wrap:wrap;gap:0 10px;padding:8px 10px}
+  .lr>span:first-child{min-width:0;overflow-wrap:anywhere}
+  .lr .rg{margin-left:auto;font-size:.84rem;display:flex;align-items:center;gap:4px}
+  input::placeholder{text-overflow:ellipsis}
+  .logbox{max-height:260px}
+  .picker .opts{max-height:240px}
+  .picker label{padding:9px 10px}
+  /* รายงานบริการ: ฟอร์ม */
+  .svh{display:block;position:relative}
+  .svh h2{padding-right:112px;line-height:1.5}
+  .svh>div:last-child{position:absolute;right:0;top:0;font-size:1.05rem;padding:1px 10px}
+  .svsec{padding:12px}
+  .kv{gap:4px 10px}
+  .kv>span:first-child{width:92px;font-size:.84rem}
+  .kv>b{flex:1 1 0;min-width:0}
+  .kv>div{flex:1 1 100%!important;min-width:0!important}
+  .mcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .mcard div:last-child{grid-column:1/-1}
+  .mcard b{overflow-wrap:anywhere}
+  .prow{padding:10px}
+  .prow .top{align-items:flex-start}
+  .prow .top .btn{white-space:nowrap;font-size:.84rem}
+  .tag-new{white-space:nowrap;display:inline-block}
+  .eq{flex-wrap:nowrap;gap:4px;align-items:center}
+  .eq .bx{flex:1 1 0;min-width:0;padding:4px 6px;text-align:center}
+  .eq .bx small{font-size:.62rem;white-space:nowrap}
+  .eq .bx b{font-size:1.05rem}
+  .eq .op{font-size:1.1rem;padding:0}
+  /* รายงานบริการ: ใบรายงาน */
+  .rp-title{font-size:1.25rem;white-space:nowrap}
+  .rp-code{font-size:1.2rem;white-space:nowrap}
+  .rp-grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+  .rp-grid3 .rp-box{min-height:0;padding:8px 10px}
+  .rp-meter{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left}
+  .rp-meter h4{grid-column:1/-1}
+  .rp-meter .rp-big{margin:0;font-size:1.6rem;line-height:1.2}
+  .rp th,.rp td{padding:6px 4px;font-size:.78rem;line-height:1.35}
+  .rp th{font-size:.7rem}
+  .rp th:first-child{width:20px!important}
+  .rp-sig{gap:16px}
+  .rp-sig .sgl{font-size:.76rem}
+  .svsign{display:grid;grid-template-columns:1fr 1fr;margin:14px 0}
+  .svsign .btn{padding:8px 6px;font-size:.88rem;line-height:1.35}
+  .actions:has(#svvDel){display:grid;grid-template-columns:1fr 1fr}
+  .actions:has(#svvDel) .r{display:contents}
+  #svvDel{order:3} #svvClose{order:4} #svvEdit{order:1} #svvPdf{order:2}
+  /* เมนูผู้ดูแล */
+  .admenu{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .admenu .btn{padding:8px 6px;font-size:.92rem}
+  #btnUsers{grid-column:1/-1}
+  #gate{padding-top:5vh}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font-size:.92rem;width:max-content}
+}
+@media screen and (max-width:375px){
+  h1{font-size:1.08rem}
+  #btnAdmin,#btnLogout{padding:4px 8px;font-size:.76rem}
+  .eq .bx{padding:4px 2px}
+  .eq .bx small{font-size:.58rem;letter-spacing:-.01em}
+}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media print{.tools,.finder,.hint,.ce,.foot,.tabs{display:none!important}}
 </style>
@@ -278,7 +397,7 @@ body.locked .wrap{display:none}
 
 <dialog id="dlgForm">
   <div class="dlg">
-    <h2 id="formTitle"></h2>
+    <h2 id="formTitle" tabindex="-1" style="outline:none"></h2>
     <div class="fgrid" id="formBody"></div>
     <div class="err" id="formErr" role="alert"></div>
     <div class="actions">
@@ -653,12 +772,13 @@ function chips(arr,max){
   return '<div class="chips">'+arr.slice(0,max).join("")+(extra>0?'<span class="more">+'+extra+' รายการ</span>':"")+'</div>';
 }
 function editBtn(l){return '<span class="ce"><button class="btn small" data-act="edit">'+(l||"แก้ไข")+'</button></span>'}
+var SHORT={cust:"ลูกค้า",part:"อะไหล่",mach:"เครื่อง",svc:"รายงาน"};
 function renderTabs(){
   var searching=terms().length>0;
   var data={cust:db.customers,part:db.parts,mach:db.machines,svc:db.reports};
   $("tabs").innerHTML=["cust","part","mach","svc"].map(function(k){
     var n=searching?matches(k,data[k]).length+" ที่พบ":data[k].length+" รายการ";
-    return '<button class="tab" role="tab" data-t="'+k+'" aria-selected="'+(tab===k)+'">'+META[k].label+'<span>'+n+'</span></button>';
+    return '<button class="tab" role="tab" data-t="'+k+'" aria-selected="'+(tab===k)+'">'+'<b class="lgt">'+META[k].label+'</b><b class="smt">'+SHORT[k]+'</b><span>'+n+'</span></button>';
   }).join("");
 }
 function renderFilter(){
@@ -827,7 +947,8 @@ function openForm(kind,id){
   fillHistories();
   $("btnDel").style.display=id?"":"none"; $("formErr").textContent="";
   if(!$("dlgForm").open) $("dlgForm").showModal();
-  $("ff1").focus();
+  /* มือถือ: เปิดดูของเดิมไม่ต้องเด้งแป้นพิมพ์ขึ้นมาบัง */
+  (id&&window.matchMedia("(pointer:coarse)").matches?$("formTitle"):$("ff1")).focus();
 }
 function addMeter(){
   var v=parseFloat($("mtV").value);
