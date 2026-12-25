@@ -1593,9 +1593,15 @@ function reportHtml(code,ts,s,x){
     '<div class="rp-sig">'+signHtml("prov",signs.prov)+signHtml("recv",signs.recv)+'</div>'+
     '<div class="rp-foot">'+esc(code)+' · พิมพ์เมื่อ '+esc(fdt(Date.now()))+'</div></div>';
 }
+/* เบราว์เซอร์ใช้ชื่อหน้าเป็นชื่อไฟล์ PDF: "ชื่อลูกค้า 25-12-2026 12.14" (ชื่อไฟล์ใช้ : และอักขระพวกนี้ไม่ได้) */
+function pdfName(snap,ts){
+  var d=new Date(ts), p=function(n){return ("0"+n).slice(-2)};
+  var c=String(snap.customer.name||"รายงานบริการ").replace(/[\\/:*?"<>|\x00-\x1f]/g,"-").replace(/\s+/g," ").trim();
+  return c+" "+p(d.getDate())+"-"+p(d.getMonth()+1)+"-"+d.getFullYear()+" "+p(d.getHours())+"."+p(d.getMinutes());
+}
 function printReport(code,ts,snap,x){
   $("printArea").innerHTML=reportHtml(code,ts,snap,x);
-  document.body.classList.add("printing-report"); document.title=code;
+  document.body.classList.add("printing-report"); document.title=pdfName(snap,ts);
   window.print();
 }
 function printDraft(){
