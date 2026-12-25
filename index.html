@@ -212,6 +212,8 @@ body.locked .wrap{display:none}
 #gate form,#gPick{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
 #gate h1{margin:0 0 4px;font-size:1.5rem;text-align:center}
 #gate h2{margin:0 0 6px;font-size:1.15rem}
+/* ช่องลับที่ไม่ใช่รหัส login: ไม่ใช้ type=password เพราะเบราว์เซอร์จะจำเป็นรหัสผ่าน แล้วเติมชื่อผู้ใช้ลงช่องค้นหา */
+.mask{-webkit-text-security:disc}
 #gate .note{margin:0 0 12px}
 #gate .fld{margin-bottom:12px}
 #gate input{width:100%;min-height:44px;padding:8px 10px;border:1px solid #b9c3c9;border-radius:8px;font:inherit}
@@ -368,13 +370,13 @@ body.locked .wrap{display:none}
 <div id="gate">
   <h1>ฐานข้อมูลอะไหล่</h1>
   <p class="note" id="gMsg" role="alert" style="text-align:center"></p>
-  <form id="gForm" autocomplete="off">
+  <form id="gForm">
     <h2 id="gTitle"></h2>
     <p class="note" id="gNote"></p>
     <div class="fld" id="gUrlRow"><label for="gUrl">ที่อยู่เว็บแอป (ลงท้ายด้วย /exec)</label><input type="text" id="gUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></div>
-    <div class="fld" id="gKeyRow"><label for="gKey">รหัสลับ (SECRET ใน Code.gs)</label><input type="password" id="gKey" autocomplete="off"></div>
-    <div class="fld"><label for="gName">ชื่อผู้ใช้</label><input type="text" id="gName" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    <div class="fld"><label for="gPw" id="gPwL">รหัสผ่าน</label><input type="password" id="gPw" autocomplete="new-password"></div>
+    <div class="fld" id="gKeyRow"><label for="gKey">รหัสลับ (SECRET ใน Code.gs)</label><input type="text" class="mask" id="gKey" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><label for="gName">ชื่อผู้ใช้</label><input type="text" id="gName" name="username" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><label for="gPw" id="gPwL">รหัสผ่าน</label><input type="password" id="gPw" name="password" autocomplete="current-password"></div>
     <div class="fld" id="gPw2Row"><label for="gPw2">รหัสผ่านอีกครั้ง</label><input type="password" id="gPw2" autocomplete="new-password"></div>
     <div class="err" id="gErr" role="alert"></div>
     <button class="btn primary" id="gOk" type="submit"></button>
@@ -446,7 +448,7 @@ body.locked .wrap{display:none}
   <div class="dlg">
     <h2>ยืนยันการลบ</h2>
     <p class="note" id="pwInfo" style="margin-bottom:12px"></p>
-    <div class="fgrid"><div class="full"><label for="pwIn">รหัสผ่าน</label><input type="password" id="pwIn" inputmode="numeric" autocomplete="off"></div></div>
+    <div class="fgrid"><div class="full"><label for="pwIn">รหัสผ่าน</label><input type="text" class="mask" id="pwIn" inputmode="numeric" autocomplete="off" spellcheck="false"></div></div>
     <div class="err" id="pwErr" role="alert"></div>
     <div class="actions">
       <button class="btn" id="pwCancel" type="button">ยกเลิก</button>
@@ -1378,7 +1380,9 @@ function readFile(input,cb){
 }
 
 /* ---------- events ---------- */
-$("q").addEventListener("input",render);
+/* เบราว์เซอร์ที่เคยจำลิงก์ /exec เป็นชื่อผู้ใช้ไว้ อาจเติมลิงก์ลงช่องเหล่านี้เอง: ล้างทิ้ง */
+["q","gName"].forEach(function(id){["input","change"].forEach(function(n){$(id).addEventListener(n,function(){if(/^\s*https:\/\/script\.google\.com\//i.test(this.value))this.value=""})})});
+$("q").addEventListener("input",render); $("q").addEventListener("change",render);
 $("fFilter").addEventListener("change",render);
 $("tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab"); if(!b) return;
@@ -2287,7 +2291,7 @@ function gate(mode){
   $("gKeyRow").hidden=$("gPw2Row").hidden=!setup;
   $("gPwL").textContent=setup?"รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)":"รหัสผ่าน";
   ["gKey","gPw","gPw2"].forEach(function(id){$(id).value=""});
-  $("gOk").textContent=setup?"ตั้งผู้ดูแลระบบและเข้าใช้งาน":"เข้าสู่ระบบ"; $("gOk").disabled=false;
+  $("gPw").autocomplete=setup?"new-password":"current-password"; $("gOk").textContent=setup?"ตั้งผู้ดูแลระบบและเข้าใช้งาน":"เข้าสู่ระบบ"; $("gOk").disabled=false;
   $("gSwap").textContent=setup?"กลับไปหน้าเข้าสู่ระบบ":"ตั้งผู้ดูแลระบบคนแรก / ลืมรหัสผ่านผู้ดูแล";
   /* ข้อมูลที่มีอยู่ก่อนใช้ระบบ login ต้องสำรองออกได้เสมอ ส่วนเครื่องที่ตั้งค่าแล้วไม่ให้ดึงข้อมูลโดยไม่ login */
   $("gBackup").hidden=known||!hasData();
