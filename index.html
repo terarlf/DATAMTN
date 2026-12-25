@@ -2,13 +2,14 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123f61">
 <title>ฐานข้อมูลอะไหล่</title>
 <style>
 :root{
-  --paper:#f4f5f3; --card:#ffffff; --ink:#1c2227; --muted:#5f6b74; --line:#d9dedb;
-  --steel:#2c5b7a; --steel-d:#1f4560; --steel-bg:#e4eef4; --out:#a8302a; --ok:#2b7a4b; --amber:#e0a100;
-  --r:8px;
+  --paper:#f2f5f8; --card:#ffffff; --ink:#17222c; --muted:#55626e; --line:#dce3e9; --edge:#bcc8d2;
+  --steel:#17649b; --steel-d:#0f4a75; --steel-bg:#e6f1f9; --navy:#123f61; --out:#b3261e; --ok:#1f7a48; --amber:#d99a00; --mark:#ffd34d;
+  --r:9px;
 }
 *{box-sizing:border-box}
 html{font-size:17px}
@@ -18,9 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:16px}
 
-header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 h1{font-size:1.5rem;margin:0;font-weight:700}
-.tools{display:flex;flex-wrap:wrap;gap:8px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:8px 14px;cursor:pointer;min-height:42px}
 .btn:hover{border-color:var(--steel)}
 .btn.primary{background:var(--steel);border-color:var(--steel);color:#fff;font-weight:600}
@@ -28,18 +27,6 @@ h1{font-size:1.5rem;margin:0;font-weight:700}
 .btn.danger{color:var(--out);border-color:#e3b9b5}
 .btn.small{min-height:34px;padding:4px 10px}
 
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.tab{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:8px 16px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-weight:600}
-.tab b{font-weight:inherit}
-.tab .smt{display:none}
-.tab span{font-weight:400;color:var(--muted);font-size:.9rem}
-.tab[aria-selected="true"]{background:var(--steel);border-color:var(--steel);color:#fff}
-.tab[aria-selected="true"] span{color:#d4e5ef}
-
-.finder{display:grid;grid-template-columns:1fr 240px;gap:8px;margin-bottom:6px}
-.finder.one{grid-template-columns:1fr}
-.finder input,.finder select{width:100%;min-height:50px;border:1px solid #b9c2c7;border-radius:var(--r);padding:8px 14px;background:#fff}
-.finder input[type=search]{font-size:1.15rem}
 .hint{color:var(--muted);font-size:.88rem;margin:0 0 10px}
 
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -140,13 +127,6 @@ label{display:block;font-size:.9rem;font-weight:600;margin-bottom:3px}
 .prow .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 .tag-new{background:var(--ok);color:#fff;border-radius:99px;padding:0 9px;font-size:.78rem;font-weight:600}
 .oldline{margin-top:8px;font-size:.88rem;color:var(--muted);border-top:1px dashed #b8c9bf;padding-top:6px}
-.eq{display:flex;align-items:flex-end;flex-wrap:wrap;gap:8px}
-.eq .bx{border:1px solid #b9c2c7;border-radius:6px;padding:4px 12px;min-width:120px;background:#fafbfa}
-.eq .bx small{display:block;color:var(--muted);font-size:.72rem;line-height:1.3}
-.eq .bx b{font-size:1.15rem;font-variant-numeric:tabular-nums}
-.eq .op{font-size:1.4rem;color:var(--muted);padding-bottom:4px}
-.eq .res{border-color:var(--steel);background:var(--steel-bg)}
-.eq .res.neg{border-color:var(--out);background:#f8e1df;color:var(--out)}
 .svviewbar{margin-bottom:8px}
 .svsec .ir input[type=number]{width:96px;min-height:34px;padding:4px 8px}
 
@@ -219,18 +199,14 @@ body.locked .wrap{display:none}
 #gate input{width:100%;min-height:44px;padding:8px 10px;border:1px solid #b9c3c9;border-radius:8px;font:inherit}
 #gate .btn{width:100%;min-height:46px;margin-top:8px}
 #gate .btn[hidden]{display:none}
-.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.92rem;color:var(--muted)}
 .urow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border-top:1px solid #eef0ee}
 .urow:first-child{border-top:0}
 .urow .acts{display:flex;gap:6px}
-.admenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
-.admenu .btn{min-height:48px}
 .withscan{display:flex;gap:6px}
 .withscan input{flex:1 1 0;min-width:0}
 .scanbtn{flex:none;min-height:42px;padding:0 12px;white-space:nowrap}
 #dlgScan{width:min(520px,94vw)}
 @media (max-width:860px){
-  .finder{grid-template-columns:1fr}
   .list .row.head{display:none}
   .list .row{display:flex;flex-wrap:wrap;gap:4px 10px;padding:12px 14px}
   .row .c1{order:1;flex:1 1 60%} .row .ce{order:2;margin-left:auto}
@@ -246,23 +222,6 @@ body.locked .wrap{display:none}
 @media screen and (max-width:700px){
   html{-webkit-text-size-adjust:100%}
   .wrap{padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
-  /* หัวหน้าเว็บ: ชื่อ+ผู้ใช้ ซ้าย, ปุ่มเล็กขวา, ปุ่มเพิ่มเต็มแถว */
-  header.top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 6px;margin-bottom:4px}
-  .tools,.who{display:contents}
-  h1{font-size:1.25rem;grid-column:1;grid-row:1;line-height:1.3}
-  #whoTxt{grid-column:1;grid-row:2;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #btnAdmin,#btnLogout{grid-row:1/3;align-self:center;min-height:38px;padding:4px 10px;font-size:.82rem}
-  #btnAdmin{grid-column:2} #btnLogout{grid-column:3;color:var(--muted)}
-  #btnAdd{grid-column:1/-1;grid-row:3;margin-top:12px;min-height:46px}
-  /* แท็บ: 4 ช่องเท่ากัน ค้างไว้ด้านบนตอนเลื่อน */
-  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:5;background:var(--paper);margin:0 -12px 4px;padding:8px 12px}
-  .tab{flex-direction:column;align-items:center;gap:0;padding:6px 2px;font-size:.92rem;line-height:1.35}
-  .tab .lgt{display:none} .tab .smt{display:inline}
-  .tab span{font-size:.72rem}
-  .finder{gap:8px;margin-bottom:10px}
-  .finder input,.finder select{min-height:46px;padding:6px 12px}
-  .finder input[type=search]{font-size:1rem}
-  .hint{display:none}
   /* รายการ: การ์ดแยกใบ มีชื่อช่องกำกับด้านซ้าย */
   .list{background:none;border:0;border-radius:0;overflow:visible}
   .list .row:not(.head){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
@@ -326,11 +285,6 @@ body.locked .wrap{display:none}
   .prow .top{align-items:flex-start}
   .prow .top .btn{white-space:nowrap;font-size:.84rem}
   .tag-new{white-space:nowrap;display:inline-block}
-  .eq{flex-wrap:nowrap;gap:4px;align-items:center}
-  .eq .bx{flex:1 1 0;min-width:0;padding:4px 6px;text-align:center}
-  .eq .bx small{font-size:.62rem;white-space:nowrap}
-  .eq .bx b{font-size:1.05rem}
-  .eq .op{font-size:1.1rem;padding:0}
   /* รายงานบริการ: ใบรายงาน */
   .rp-title{font-size:1.25rem;white-space:nowrap}
   .rp-code{font-size:1.2rem;white-space:nowrap}
@@ -349,26 +303,215 @@ body.locked .wrap{display:none}
   .actions:has(#svvDel){display:grid;grid-template-columns:1fr 1fr}
   .actions:has(#svvDel) .r{display:contents}
   #svvDel{order:3} #svvClose{order:4} #svvEdit{order:1} #svvPdf{order:2}
-  /* เมนูผู้ดูแล */
-  .admenu{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
-  .admenu .btn{padding:8px 6px;font-size:.92rem}
-  #btnUsers{grid-column:1/-1}
   #gate{padding-top:5vh}
   #toast{bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font-size:.92rem;width:max-content}
 }
-@media screen and (max-width:375px){
-  h1{font-size:1.08rem}
-  #btnAdmin,#btnLogout{padding:4px 8px;font-size:.76rem}
-  .eq .bx{padding:4px 2px}
-  .eq .bx small{font-size:.58rem;letter-spacing:-.01em}
-}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media print{.tools,.finder,.hint,.ce,.foot,.tabs{display:none!important}}
+
+/* ---------- โครงหน้า ---------- */
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-color:var(--edge);font-weight:500;transition:background-color .15s,border-color .15s}
+.btn[hidden]{display:none}
+.btn:hover{background:var(--steel-bg)}
+.btn.primary:hover{background:var(--steel-d)}
+.btn.danger{background:#fff}
+.btn.danger:hover{background:#fcefee;border-color:var(--out)}
+.btn:active{transform:translateY(1px)}
+.wrap{padding-top:0}
+header.top{display:flex;align-items:center;gap:10px 16px;color:#fff;background:var(--navy);box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax);padding:12px 0 8px}
+header.top h1{font-size:1.3rem;display:flex;align-items:center;gap:10px}
+header.top h1 .ic{width:1.5em;height:1.5em}
+.tools{display:flex;align-items:center;gap:4px;margin-left:auto}
+#whoTxt{color:#c9dcec;font-size:.9rem;margin-right:8px}
+.tbtn{display:inline-flex;align-items:center;gap:7px;border:0;background:none;color:#fff;border-radius:var(--r);padding:8px 12px;min-height:44px;cursor:pointer;font-size:.95rem}
+.tbtn:hover{background:rgba(255,255,255,.13)}
+.tabs{display:flex;gap:4px;color:#fff;background:var(--navy);box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax);margin:0}
+.tab{border:0;background:none;color:#d6e5f1;border-radius:10px 10px 0 0;padding:11px 20px;min-height:48px;cursor:pointer;display:flex;gap:9px;align-items:center;font-weight:600}
+.tab .smt{display:none}
+.tab:hover{background:rgba(255,255,255,.1)}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--steel-d)}
+.tab .n{font-size:.8rem;font-weight:700;background:var(--mark);color:#3b2f00;border-radius:99px;padding:1px 9px}
+.sync{margin:0;padding:12px 0 0;font-size:.88rem;color:var(--muted);display:flex;gap:8px;align-items:center;min-height:2.3em}
+.sync:not(:empty)::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:#8b98a3}
+.sync.ok::before{background:var(--ok)}
+.sync.warn{color:#5c4500}
+.sync.warn::before{background:var(--amber)}
+.pagehead{display:flex;align-items:center;gap:8px 16px;margin:8px 0 12px}
+.pagehead h2{margin:0;font-size:1.45rem;line-height:1.35}
+.pagehead h2 small{font-size:.95rem;font-weight:400;color:var(--muted);margin-left:6px;white-space:nowrap}
+.pagehead .hint{margin:0;font-size:.95rem}
+.pagehead .btn{margin-left:auto;min-height:48px;padding:8px 20px;white-space:nowrap}
+.finder{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px;margin-bottom:14px}
+.finder.one{grid-template-columns:1fr}
+.finder .sbox{position:relative}
+.finder .sbox .ic{position:absolute;left:14px;top:50%;margin-top:-.625em;color:var(--muted);pointer-events:none}
+.finder input,.finder select{width:100%;min-height:50px;border:1px solid var(--edge);border-radius:var(--r);padding:8px 14px;background:#fff}
+.finder input[type=search]{font-size:1.05rem;padding-left:46px}
+input::placeholder,textarea::placeholder{color:#66727d;opacity:1}
+
+/* ---------- รายการ ---------- */
+.list{border-radius:12px}
+.row{padding:14px 18px}
+.row.head{background:#eaf0f5;color:#45525e}
+.row:not(.head){cursor:pointer}
+.row:not(.head):hover{background:#f3f8fc}
+.c1.strong,.c1.code{font-size:1.06rem;color:var(--steel-d)}
+.none{color:#66727d}
+.chips{gap:6px}
+.chip{border-radius:7px;padding:3px 10px;font-weight:600}
+.chip small{font-weight:400;margin-left:6px}
+.ink{border-radius:7px;padding:3px 10px}
+.ink b{font-weight:600;color:var(--ok)}
+.ink.zero{background:#fcefee;border-color:#e7bdb9}
+.sg+.sg{margin-top:10px}
+.sg>small{margin-bottom:4px;color:#45525e}
+.empty{padding:48px 16px}
+.empty .ic{display:block;width:44px;height:44px;margin:0 auto 10px;color:#8fa3b3;stroke-width:1.4}
+.empty b{display:block;color:var(--ink);font-size:1.05rem}
+.empty .btn{margin-top:14px}
+
+/* ---------- หน้าต่างและฟอร์ม ---------- */
+dialog{border-radius:14px;color:var(--ink)}
+.dlg h2{font-size:1.35rem}
+label{font-size:.95rem;margin-bottom:5px}
+.fgrid{gap:16px}
+.fgrid h3{font-size:1.08rem}
+.fgrid input:not([type=checkbox]):not([type=radio]),.fgrid select,.svsec select,.svsec input:not([type=checkbox]),.svsec textarea,.fgrid textarea{border-color:var(--edge);border-radius:var(--r);min-height:46px}
+.withscan .scanbtn{min-height:46px}
+.fgrid .radios label{padding:11px 12px;border-color:var(--edge);border-radius:var(--r)}
+.fgrid .radios label:has(input:checked){border-color:var(--steel);background:var(--steel-bg);font-weight:600}
+.err{font-weight:600}
+.err:not(:empty){background:#fcefee;border-radius:var(--r);padding:9px 12px}
+.actions .btn{min-height:46px;padding:8px 18px}
+.site{border-color:var(--edge);border-radius:10px;padding:14px}
+.site h4{color:#45525e;font-size:.92rem;margin-top:14px}
+details.hs{border:1px solid var(--line);border-radius:var(--r);background:#fff}
+details.hs summary{cursor:pointer;padding:12px 14px;font-weight:600}
+details.hs summary:hover{background:var(--steel-bg)}
+details.hs .logbox{border-width:1px 0 0;border-radius:0}
+details.hs .note{padding:0 14px 10px}
+
+/* ---------- เขียนรายงาน: ทีละขั้น ---------- */
+.svsec{padding:18px;border-color:var(--edge);border-radius:12px;background:#fff}
+.svsec h3{font-size:1.12rem;margin-bottom:12px}
+.step{display:flex;align-items:center;gap:10px}
+.step i{font-style:normal;line-height:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--steel);color:#fff;font-size:.95rem;font-weight:700}
+.svsec.wait{background:#f7f9fa;border-style:dashed}
+.svsec.wait .step{color:#5a6771;margin-bottom:4px}
+.svsec.wait .step i{background:#fff;color:#5a6771;border:1.5px solid #9caab5}
+.svsec.done .step i{background:var(--ok);font-size:0}
+.svsec.done .step i::after{content:"";width:7px;height:13px;margin-top:-6px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.opts2{display:grid;gap:8px;margin-top:10px;max-height:330px;overflow:auto}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--edge);background:#fff;border-radius:var(--r);padding:10px 14px;min-height:52px;cursor:pointer}
+.opt:hover{border-color:var(--steel)}
+.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt b{display:block}
+.opt small{display:block;color:var(--muted);font-size:.88rem}
+.opt>.ic{color:var(--steel)}
+.opt.on{border-color:var(--steel);background:var(--steel-bg);box-shadow:inset 0 0 0 1px var(--steel)}
+.opt em{font-style:normal;color:var(--steel-d);font-weight:600;font-size:.92rem;white-space:nowrap}
+.svcode{font-size:1rem;border:0;border-radius:7px;padding:5px 12px}
+#svMeter{font-size:1.35rem;font-weight:700;min-height:56px;font-variant-numeric:tabular-nums}
+.prow{padding:14px;border-color:var(--edge)}
+.used{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+.used b{font-size:1.35rem;color:var(--steel-d);font-variant-numeric:tabular-nums}
+.used small{color:var(--muted);font-size:.88rem;flex:1 1 100%}
+.used.neg b,.used .bad{color:var(--out)}
+.used .bad{flex:1 1 100%;font-size:.92rem;font-weight:600}
+/* ใบรายงานและ PDF ใช้สีเดิม ไม่เปลี่ยนตามหน้าจอ */
+.rp{--steel:#2c5b7a;--steel-d:#1f4560;--muted:#5f6b74;--out:#a8302a}
+
+/* ---------- เข้าสู่ระบบ เมนูผู้ดูแล วิธีใช้ ---------- */
+#gate{max-width:440px}
+#gate h1{display:flex;flex-direction:column;align-items:center;gap:10px}
+#gate h1 .ic{width:60px;height:60px;padding:12px;border-radius:14px;background:var(--navy);color:#fff}
+#gate form,#gPick{padding:24px;border-radius:14px;border-color:var(--edge)}
+#gate h2{font-size:1.25rem}
+#gate input:not([type=checkbox]){min-height:50px;border-color:var(--edge)}
+#gate .showpw{display:flex;align-items:center;gap:9px;font-weight:400;cursor:pointer;min-height:36px;margin:-4px 0 4px}
+#gate .showpw input{width:20px;height:20px;min-height:0;margin:0}
+#gate .btn{min-height:50px}
+#gate #gSwap{border:0;background:none;color:var(--steel-d);font-size:.92rem;font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.admenu{display:block;margin:0}
+.admenu h3{margin:18px 0 8px;font-size:.95rem;color:#45525e}
+.admenu h3:first-child{margin-top:0}
+.admenu>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admenu .opt small{line-height:1.4}
+.help{margin:0;padding:0;list-style:none}
+.help li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.help li:first-child{border-top:0;padding-top:0}
+.help .ic{width:26px;height:26px;color:var(--steel);margin-top:2px}
+.help b{display:block;font-size:1.05rem}
+.help p{margin:2px 0 0}
+
+@media (min-width:701px){.dlg .actions{position:sticky;bottom:-20px;z-index:4;background:#fff;border-top:1px solid var(--line);margin:18px -20px -20px;padding:14px 20px}}
+@media (min-width:701px) and (max-width:860px){.pagehead .btn{padding:8px 14px}.tab{padding:11px 14px}}
+/* ---------- โทรศัพท์: เมนูหลักอยู่ล่างจอ ---------- */
+@media screen and (max-width:700px){
+  .wrap{padding:0 12px calc(92px + env(safe-area-inset-bottom))}
+  header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;margin:0;padding:8px 0}
+  header.top h1{font-size:1.08rem;gap:7px;white-space:nowrap}
+  header.top h1 .ic{display:none}
+  .tools{display:contents}
+  #whoTxt{grid-column:1;grid-row:2;font-size:.8rem;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tgrp{grid-column:2;grid-row:1/3;display:flex;align-self:center}
+  .tbtn{flex-direction:column;gap:2px;padding:4px 7px;min-height:48px;justify-content:center;font-size:.72rem;line-height:1.3}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;background:#fff;clip-path:none;box-shadow:0 -1px 0 var(--edge),0 -4px 16px rgba(22,50,74,.08);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tab{position:relative;flex-direction:column;gap:2px;justify-content:center;border-radius:10px;padding:5px 2px;min-height:54px;font-size:.84rem;line-height:1.35;color:#4d5a66}
+  .tab .ic{width:24px;height:24px}
+  .tab:hover{background:none}
+  .tab[aria-selected="true"]{background:var(--steel-bg);color:var(--steel-d)}
+  .tab .lgt{display:none} .tab .smt{display:inline}
+  .tab .n{position:absolute;top:2px;left:calc(50% + 8px);font-size:.7rem;line-height:1.4;padding:0 6px}
+  .sync{padding-top:10px;font-size:.82rem;line-height:1.4}
+  .pagehead{margin:6px 0 10px;gap:8px}
+  .pagehead h2{font-size:1.25rem}
+  .pagehead h2 small{font-size:.85rem;margin-left:2px}
+  .pagehead .hint{display:none}
+  .pagehead .btn{min-height:46px;padding:8px 14px}
+  .finder{grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+  .finder input,.finder select{min-height:48px}
+  .finder input[type=search]{font-size:1rem;padding-left:42px}
+  .list .row:not(.head){padding:14px;border-color:var(--edge)}
+  .list .row .c1{font-size:1.1rem}
+  .list .row .ce .btn{min-height:40px;padding:4px 14px}
+  .chip,.ink{padding:4px 11px;font-size:.9rem;min-height:32px}
+  .sub{font-size:.88rem}
+  .actions .btn{padding:8px 14px}
+  #dlgForm .btn.small,#dlgSv .btn.small{min-height:40px}
+  .svsec{padding:14px}
+  .admenu{margin-bottom:16px}
+  .admenu>div{grid-template-columns:1fr}
+  #dlgAdmin .actions,#dlgHelp .actions{padding-top:10px}
+  #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media screen and (max-width:375px){.svsign{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.svsign .btn{white-space:normal}.dlg .actions:has(#svvDel){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dlg .actions:has(#svvDel) .btn{padding:8px 6px;font-size:.86rem}header.top h1{font-size:.98rem}.tbtn{padding:4px 5px;font-size:.68rem}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
+@media print{.sync,.pagehead .btn{display:none!important}header.top{color:#000;background:none;box-shadow:none}}
 </style>
 </head>
 <body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-cust" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2.5 21h19M8 8h3M8 12h3M8 16h3"/></symbol>
+<symbol id="i-part" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+<symbol id="i-mach" viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H4.5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H17M7 13.5h10v7H7zM17 10.8h.01"/></symbol>
+<symbol id="i-svc" viewBox="0 0 24 24"><path d="M9 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-3M9 3h6v3.5H9zM8.5 14l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><path d="M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.600 15.600L21 21"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.300 9.5a2.700 2.700 0 1 1 4 2.400c-.9.5-1.300 1-1.300 2M12 17h.01"/></symbol>
+<symbol id="i-admin" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.200a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400zM9 19.200a2.200 2.200 0 1 0 0-4.400 2.200 2.200 0 0 0 0 4.400z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h11M17.5 8.5L21 12l-3.5 3.5"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.6-3.800 3.5-6 7.5-6s6.900 2.200 7.5 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5L16.5 11M4 20h16"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9L12 4.5 16.5 9M4 20h16"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.200 4 4 0 0 1-.5 7.800z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</defs></svg>
 <div id="gate">
-  <h1>ฐานข้อมูลอะไหล่</h1>
+  <h1><svg class="ic" aria-hidden="true"><use href="#i-mach"/></svg>ฐานข้อมูลอะไหล่</h1>
   <p class="note" id="gMsg" role="alert" style="text-align:center"></p>
   <form id="gForm">
     <h2 id="gTitle"></h2>
@@ -378,6 +521,7 @@ body.locked .wrap{display:none}
     <div class="fld"><label for="gName">ชื่อผู้ใช้</label><input type="text" id="gName" name="username" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
     <div class="fld"><label for="gPw" id="gPwL">รหัสผ่าน</label><input type="password" id="gPw" name="password" autocomplete="current-password"></div>
     <div class="fld" id="gPw2Row"><label for="gPw2">รหัสผ่านอีกครั้ง</label><input type="password" id="gPw2" autocomplete="new-password"></div>
+    <label class="showpw"><input type="checkbox" id="gShow">แสดงรหัสผ่าน</label>
     <div class="err" id="gErr" role="alert"></div>
     <button class="btn primary" id="gOk" type="submit"></button>
     <button class="btn" id="gSwap" type="button"></button>
@@ -392,24 +536,30 @@ body.locked .wrap{display:none}
 </div>
 <div class="wrap">
   <header class="top">
-    <h1>ฐานข้อมูลอะไหล่</h1>
+    <h1><svg class="ic" aria-hidden="true"><use href="#i-mach"/></svg>ฐานข้อมูลอะไหล่</h1>
     <div class="tools">
-      <button class="btn primary" id="btnAdd">+ เพิ่ม</button>
-      <button class="btn" id="btnAdmin">ผู้ดูแลระบบ</button>
-      <span class="who"><span id="whoTxt"></span><button class="btn" id="btnLogout">ออกจากระบบ</button></span>
+      <span id="whoTxt"></span>
+      <div class="tgrp">
+        <button class="tbtn" id="btnHelp" type="button"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>วิธีใช้</button>
+        <button class="tbtn" id="btnAdmin" type="button"><svg class="ic" aria-hidden="true"><use href="#i-admin"/></svg>ผู้ดูแลระบบ</button>
+        <button class="tbtn" id="btnLogout" type="button"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg>ออกจากระบบ</button>
+      </div>
     </div>
   </header>
+  <div class="tabs" id="tabs" role="tablist" aria-label="เมนูหลัก"></div>
+  <p class="sync" id="syncNote" role="status"></p>
 
-  <div class="tabs" id="tabs" role="tablist"></div>
-
-  <div class="finder" id="finder">
-    <input type="search" id="q" aria-label="ค้นหา" autocomplete="off">
-    <select id="fFilter" aria-label="ตัวกรอง"></select>
+  <div class="pagehead">
+    <div><h2><span id="pgTitle"></span> <small id="count"></small></h2><p class="hint" id="hint"></p></div>
+    <button class="btn primary" id="btnAdd" type="button"></button>
   </div>
-  <p class="hint" id="hint"></p>
+  <div class="finder" id="finder">
+    <div class="sbox"><svg class="ic" aria-hidden="true"><use href="#i-find"/></svg><input type="search" id="q" aria-label="ค้นหา" autocomplete="off"></div>
+    <select id="fFilter" aria-label="เลือกดูเฉพาะ"></select>
+  </div>
 
   <div class="list" id="list"></div>
-  <div class="foot"><span id="count"></span><span id="saveNote">ข้อมูลใช้ร่วมกันผ่าน Google Sheet</span><span id="syncNote" role="status"></span></div>
+  <div class="foot"><span id="saveNote">ข้อมูลใช้ร่วมกันผ่าน Google Sheet</span></div>
 </div>
 
 <dialog id="dlgForm">
@@ -465,7 +615,7 @@ body.locked .wrap{display:none}
     <div class="err" id="pwErr" role="alert"></div>
     <div class="actions">
       <button class="btn" id="pwCancel" type="button">ยกเลิก</button>
-      <div class="r"><button class="btn danger" id="pwOk" type="button">ลบรายการนี้</button></div>
+      <div class="r"><button class="btn danger" id="pwOk" type="button">ยืนยันลบ</button></div>
     </div>
   </div>
 </dialog>
@@ -476,16 +626,38 @@ body.locked .wrap{display:none}
   <div class="dlg">
     <h2>ผู้ดูแลระบบ</h2>
     <div class="admenu" id="adMenu">
-      <button class="btn primary" type="button" id="btnUsers">เพิ่ม / จัดการผู้ใช้งาน</button>
-      <button class="btn" type="button" id="btnCsv">ส่งออก Excel (CSV)</button>
-      <button class="btn" type="button" id="btnHistCsv">ส่งออกประวัติทั้งหมด</button>
-      <button class="btn" type="button" id="btnImpCsv">นำเข้า CSV</button>
-      <button class="btn" type="button" id="btnBackup">สำรองข้อมูล</button>
-      <button class="btn" type="button" id="btnRestore">กู้คืน</button>
-      <button class="btn" type="button" id="btnDelPw">พาสเวิร์ดลบรายการ</button>
-      <button class="btn" type="button" id="btnSync">ใช้หลายเครื่อง</button>
+      <h3>คนที่ใช้โปรแกรม</h3>
+      <div><button class="opt" type="button" id="btnUsers"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span><b>เพิ่ม / จัดการผู้ใช้งาน</b><small>เพิ่มช่าง เปลี่ยนรหัสผ่าน หรือลบผู้ใช้</small></span></button>
+<button class="opt" type="button" id="btnDelPw"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span><b>พาสเวิร์ดลบรายการ</b><small>เปลี่ยนพาสที่ใช้ยืนยันก่อนลบ</small></span></button>
+</div>
+      <h3>เก็บข้อมูลสำรอง</h3>
+      <div><button class="opt" type="button" id="btnBackup"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span><b>สำรองข้อมูล</b><small>ดาวน์โหลดข้อมูลทั้งหมดเก็บไว้เป็นไฟล์</small></span></button>
+<button class="opt" type="button" id="btnRestore"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg><span><b>กู้คืน</b><small>นำไฟล์สำรองกลับมาแทนข้อมูลปัจจุบันทั้งหมด</small></span></button>
+</div>
+      <h3>ไฟล์ตาราง Excel</h3>
+      <div><button class="opt" type="button" id="btnCsv"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span><b>ส่งออก Excel (CSV)</b><small id="adCsvD"></small></span></button>
+<button class="opt" type="button" id="btnImpCsv"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg><span><b>นำเข้า CSV</b><small id="adImpD"></small></span></button>
+<button class="opt" type="button" id="btnHistCsv"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span><b>ส่งออกประวัติทั้งหมด</b><small>การย้ายเครื่อง เปลี่ยนอะไหล่ มิเตอร์ และอาการเสีย</small></span></button>
+</div>
+      <h3>การเชื่อมต่อ</h3>
+      <div><button class="opt" type="button" id="btnSync"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg><span><b>ใช้หลายเครื่อง</b><small>ดูที่อยู่ Google Sheet หรือเลิกเชื่อมต่อเครื่องนี้</small></span></button>
+</div>
     </div>
     <div class="actions"><button class="btn" id="adClose" type="button">ปิด</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgHelp">
+  <div class="dlg">
+    <h2 tabindex="-1" autofocus style="outline:none">วิธีใช้</h2>
+    <ul class="help">
+      <li><svg class="ic" aria-hidden="true"><use href="#i-svc"/></svg><div><b>ไปบริการลูกค้า</b><p>เปิดหน้า “รายงาน” กด “เขียนรายงาน” แล้วทำตามทีละขั้น เมื่อบันทึกแล้วให้ลูกค้าเซ็นชื่อ หรือส่งออกเป็น PDF ได้</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-part"/></svg><div><b>เปลี่ยนอะไหล่ให้ลูกค้า</b><p>เขียนรายงานตามปกติ แล้วกด “เปลี่ยนอะไหล่” ที่ขั้นสุดท้าย ระบบจะย้ายอะไหล่และเก็บประวัติให้เอง</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-find"/></svg><div><b>หาว่าเครื่องหรืออะไหล่อยู่ที่ไหน</b><p>พิมพ์รหัสในช่องค้นหา ตัวเลขสีเหลืองที่เมนูบอกว่าพบในหน้าไหนบ้าง ค้นหาของที่เคยใช้ในอดีตได้ด้วย</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-cust"/></svg><div><b>ดูหรือแก้หมึกสำรอง</b><p>เปิดหน้า “ลูกค้า” แล้วกดที่ชื่อลูกค้า</p></div></li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg><div><b>ไม่มีอินเทอร์เน็ต</b><p>ใช้งานต่อได้ ข้อมูลอยู่ในเครื่องนี้และจะส่งให้เองเมื่อมีเน็ต รอให้ขึ้น “ซิงก์แล้ว” อย่าเพิ่งออกจากระบบ เพราะการเข้าใหม่ต้องใช้เน็ต</p></div></li>
+    </ul>
+    <div class="actions"><div class="r"><button class="btn primary" id="hpClose" type="button">เข้าใจแล้ว</button></div></div>
   </div>
 </dialog>
 
@@ -538,7 +710,7 @@ body.locked .wrap{display:none}
       </div>
       <div class="full" id="smNew" style="display:none">
         <div class="fgrid">
-          <div><label for="smNCode">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="smNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="smNCode" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>
+          <div><label for="smNCode">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="smNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="smNCode" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>สแกน</button></div></div>
           <div><label for="smNModel">รุ่นเครื่อง</label><input type="text" id="smNModel" autocomplete="off"></div>
         </div>
         <p class="note" id="smNote">เครื่องใหม่จะถูกเพิ่มเข้าระบบทันทีที่กด “ตกลง” และผูกกับลูกค้าเมื่อกดบันทึกรายงาน</p>
@@ -568,7 +740,7 @@ body.locked .wrap{display:none}
       </div>
       <div class="full" id="spNew" style="display:none">
         <label for="spNCode">รหัสอะไหล่ใหม่ *</label>
-        <div class="withscan"><input type="text" id="spNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="spNCode" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div>
+        <div class="withscan"><input type="text" id="spNCode" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="spNCode" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>สแกน</button></div>
         <p class="note" id="spNType"></p>
       </div>
       <div class="full"><label for="spFault">อาการเสียของอะไหล่ตัวเก่า (ถ้าไม่ได้เสียให้เว้นว่าง)</label><input type="text" id="spFault" autocomplete="off" placeholder="เช่น เสียงดัง คลอน รั่วซึม"></div>
@@ -594,7 +766,7 @@ body.locked .wrap{display:none}
     <p class="note" id="scanMsg" role="status"></p>
     <div class="actions">
       <button class="btn" id="scanCancel" type="button">ปิด</button>
-      <div class="r"><button class="btn primary" id="scanCam" type="button">📷 ถ่ายรูป</button><button class="btn" id="scanPick" type="button">เลือกรูป</button></div>
+      <div class="r"><button class="btn primary" id="scanCam" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>ถ่ายรูป</button><button class="btn" id="scanPick" type="button">เลือกรูป</button></div>
     </div>
   </div>
 </dialog>
@@ -827,15 +999,16 @@ function histBlock(kind,x){
 
 /* ---------- render ---------- */
 var META={
-  cust:{label:"1. ลูกค้า",add:"+ เพิ่มลูกค้า",ph:"ค้นหา: ชื่อลูกค้า สถานที่ รุ่นหมึก หรือรหัสเครื่อง/อะไหล่ (รวมที่เคยติดตั้งในอดีต)",
-        hint:"แสดงเฉพาะเครื่องที่ใช้อยู่ตอนนี้ · เครื่องที่เคยมีแล้วย้ายออก ค้นหาได้จากช่องค้นหา หรือกด “แก้ไข” เพื่อดูประวัติ"},
-  part:{label:"2. อะไหล่",add:"+ เพิ่มอะไหล่",ph:"ค้นหา: รหัสอะไหล่ ประเภท เครื่อง ลูกค้า อาการเสีย (รวมประวัติเก่า)",
-        hint:"อะไหล่ 1 ตัวติดตั้งได้ครั้งละ 1 เครื่อง · แสดงเลขมิเตอร์และอาการเสียล่าสุด กด “แก้ไข” เพื่อดู/เพิ่มประวัติทั้งหมด"},
-  mach:{label:"3. เครื่อง",add:"+ เพิ่มเครื่อง",ph:"ค้นหา: รหัสเครื่อง รุ่นเครื่อง ลูกค้า สถานที่ หรืออะไหล่ (รวมที่เคยใส่ในอดีต)",
-        hint:"แสดงเฉพาะอะไหล่ที่ใส่อยู่ตอนนี้ · อะไหล่ที่ถอดไปแล้วค้นหาย้อนหลังได้ และดูประวัติเต็มในหน้าแก้ไข"},
-  svc:{label:"4. รายงานการบริการ",add:"+ เพิ่มรายงานบริการ",ph:"ค้นหา: รหัส Sv ลูกค้า เครื่อง อะไหล่ หรือหมายเหตุ",
-        hint:"รายงานใหม่ใช้เลขชั่วคราวก่อน และได้เลขจริง (Sv00001, Sv00002, …) เมื่อซิงก์เสร็จ · กดที่รายการเพื่อดูรายงานและส่งออก PDF"}
+  cust:{label:"ลูกค้า",unit:"ราย",add:"เพิ่มลูกค้า",ph:"พิมพ์ชื่อลูกค้า สถานที่ หรือรหัสเครื่อง",
+        hint:"ดูว่าลูกค้าแต่ละรายมีเครื่องอะไร และเหลือหมึกเท่าไร กดที่รายการเพื่อดูประวัติหรือแก้ไข"},
+  part:{label:"อะไหล่",unit:"ชิ้น",add:"เพิ่มอะไหล่",ph:"พิมพ์รหัสอะไหล่ ประเภท หรืออาการเสีย",
+        hint:"ดูว่าอะไหล่แต่ละชิ้นอยู่ที่เครื่องไหน กดที่รายการเพื่อบันทึกเลขมิเตอร์หรืออาการเสีย"},
+  mach:{label:"เครื่อง",unit:"เครื่อง",add:"เพิ่มเครื่อง",ph:"พิมพ์รหัสเครื่อง รุ่น หรือชื่อลูกค้า",
+        hint:"ดูว่าเครื่องอยู่กับลูกค้ารายไหน และใส่อะไหล่อะไรอยู่ กดที่รายการเพื่อดูประวัติหรือแก้ไข"},
+  svc:{label:"รายงานบริการ",unit:"ใบ",add:"เขียนรายงาน",ph:"พิมพ์เลขรายงาน ชื่อลูกค้า หรือรหัสเครื่อง",
+        hint:"กดที่รายการเพื่อดูรายงาน เซ็นชื่อ หรือส่งออก PDF รายงานใหม่จะได้เลขจริงเมื่อซิงก์เสร็จ"}
 };
+function ic(n){return '<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
 function mChip(m,mode){
   var small=mode==="cust"&&curCust(m)?curCust(m).name:"";
   return '<button class="chip" data-k="mach" data-id="'+m.id+'">'+hl(m.code)+(small?'<small>'+hl(small)+'</small>':"")+'</button>';
@@ -854,28 +1027,29 @@ function renderTabs(){
   var searching=terms().length>0;
   var data={cust:db.customers,part:db.parts,mach:db.machines,svc:db.reports};
   $("tabs").innerHTML=["cust","part","mach","svc"].map(function(k){
-    var n=searching?matches(k,data[k]).length+" ที่พบ":data[k].length+" รายการ";
-    return '<button class="tab" role="tab" data-t="'+k+'" aria-selected="'+(tab===k)+'">'+'<b class="lgt">'+META[k].label+'</b><b class="smt">'+SHORT[k]+'</b><span>'+n+'</span></button>';
+    var n=searching?matches(k,data[k]).length:0;
+    return '<button class="tab" type="button" role="tab" data-t="'+k+'" aria-selected="'+(tab===k)+'">'+ic(k)+'<b class="lgt">'+META[k].label+'</b><b class="smt">'+SHORT[k]+'</b>'+(searching?'<span class="n" title="จำนวนที่พบ" aria-label="พบ '+n+'">'+n+'</span>':'')+'</button>';
   }).join("");
 }
 function renderFilter(){
   var f=$("fFilter"), cur=f.value;
   if(tab==="part"){
     var types=Array.from(new Set(db.parts.map(function(p){return p.type}).filter(Boolean))).sort(cmpTh);
-    f.innerHTML='<option value="">ทุกประเภทอะไหล่</option><option value="__free">เฉพาะที่ยังไม่ได้ติดตั้ง</option>'+types.map(function(t){return '<option>'+esc(t)+'</option>'}).join("");
+    f.innerHTML='<option value="">ดูทุกประเภท</option><option value="__free">เฉพาะที่ยังไม่ได้ติดตั้ง</option>'+types.map(function(t){return '<option>'+esc(t)+'</option>'}).join("");
     if(cur==="__free"||types.indexOf(cur)>-1) f.value=cur;
     f.style.display="";$("finder").classList.remove("one");
   }else if(tab==="mach"||tab==="svc"){
-    f.innerHTML='<option value="">ทุกลูกค้า</option>'+(tab==="mach"?'<option value="__none">— ยังไม่ระบุลูกค้า —</option>':"")+
+    f.innerHTML='<option value="">ดูทุกลูกค้า</option>'+(tab==="mach"?'<option value="__none">— ยังไม่ระบุลูกค้า —</option>':"")+
       db.customers.slice().sort(function(a,b){return cmpTh(a.name,b.name)}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
     if(cur==="__none"||L.cust[cur]) f.value=cur;
     f.style.display="";$("finder").classList.remove("one");
   }else{f.style.display="none";$("finder").classList.add("one")}
 }
+var drawnQ="";
 function render(){
   if(document.body.classList.contains("locked")) return;
-  build(); renderTabs(); renderFilter();
-  $("q").placeholder=META[tab].ph; $("hint").textContent=META[tab].hint; $("btnAdd").textContent=META[tab].add;
+  drawnQ=$("q").value; build(); renderTabs(); renderFilter();
+  $("q").placeholder=META[tab].ph; $("hint").textContent=META[tab].hint; $("pgTitle").textContent=META[tab].label; $("btnAdd").innerHTML=ic("plus")+META[tab].add;
   var box=$("list"), list, total, html="";
   box.className="list "+tab;
   if(tab==="cust"){
@@ -883,7 +1057,7 @@ function render(){
     html='<div class="row head"><span>ชื่อลูกค้า</span><span>สถานที่ / เครื่องที่ใช้อยู่ตอนนี้</span><span>หมึกสำรอง</span><span></span></div>'+
     list.map(function(c){
       var ms=curMachines(c).sort(function(a,b){return cmpTh(a.code,b.code)}), ik=g(L.inkByCust,c.id), gs=siteGroups(c);
-      var inkChips=function(l){return '<div class="chips">'+l.map(function(i){return '<span class="ink'+(i.qty<=0?' zero':'')+'">'+hl(i.model)+'<b>×'+esc(fnum(i.qty))+'</b></span>'}).join("")+'</div>'};
+      var inkChips=function(l){return '<div class="chips">'+l.map(function(i){return '<span class="ink'+(i.qty<=0?' zero':'')+'">'+hl(i.model)+'<b>'+(i.qty<=0?'หมด':'เหลือ '+esc(fnum(i.qty)))+'</b></span>'}).join("")+'</div>'};
       var grp=function(st,h){return '<div class="sg"><small>'+(st?hl(st):NOSITE)+'</small>'+h+'</div>'};
       return '<div class="row" data-id="'+c.id+'"><span class="c1 strong">'+hl(c.name)+'</span>'+
         '<span class="c2">'+(c.sites.length?gs.map(function(st){
@@ -937,9 +1111,9 @@ function render(){
         editBtn("ดู")+'</div>';
     }).join("");
   }
-  if(!list.length) html+='<div class="empty">'+(total?"ไม่พบรายการที่ตรงกับคำค้น ลองลดคำค้นหรือเปลี่ยนตัวกรอง":"ยังไม่มีข้อมูล กด “"+META[tab].add+"” เพื่อเริ่มต้น")+'</div>';
+  if(!list.length) html='<div class="empty">'+ic(total?"find":tab)+(total?'<b>ไม่พบรายการที่ค้นหา</b>ลองพิมพ์ให้สั้นลง'+(tab==="cust"?'':' หรือเลือกดูทั้งหมด')+'<div><button class="btn" type="button" data-act="clear">ล้างการค้นหา</button></div>':'<b>ยังไม่มีข้อมูล</b>กด “'+META[tab].add+'” เพื่อเริ่มต้น')+'</div>';
   box.innerHTML=html;
-  $("count").textContent="แสดง "+list.length+" จาก "+total+" รายการ";
+  $("count").textContent=(list.length===total?"":"แสดง "+fnum(list.length)+" จาก ")+fnum(total)+" "+META[tab].unit;
   $("typeList").innerHTML=Array.from(new Set(db.parts.map(function(p){return p.type}).filter(Boolean))).map(function(t){return '<option value="'+esc(t)+'">'}).join("");
 }
 
@@ -995,17 +1169,17 @@ function openForm(kind,id){
   if(kind==="cust"){
     body='<div class="full"><label for="ff1">ชื่อลูกค้า *</label><input type="text" id="ff1" autocomplete="off"></div>'+
       (id?'<div class="full"><h3>สถานที่ เครื่อง และหมึกสำรอง</h3><div class="addrow two"><input type="text" id="siN" placeholder="ชื่อสถานที่ใหม่" aria-label="ชื่อสถานที่ใหม่" autocomplete="off"><button class="btn" id="siAdd" type="button">เพิ่มสถานที่</button></div><div id="hSites"></div><p class="note">การเพิ่มและแก้ไขในส่วนนี้บันทึกทันที</p></div>'+
-        '<div class="full"><h3>ประวัติเครื่องของลูกค้า</h3><div class="logbox" id="hMach"></div><p class="note">ถ้าต้องการย้ายเครื่องไปลูกค้าหรือสถานที่อื่น ให้แก้ที่หน้า “เครื่อง” ระบบจดวันเวลาให้อัตโนมัติ</p></div>'
+        '<div class="full"><details class="hs"><summary>ประวัติเครื่องของลูกค้า</summary><div class="logbox" id="hMach"></div></details><p class="note">ถ้าต้องการย้ายเครื่องไปลูกค้าหรือสถานที่อื่น ให้แก้ที่หน้า “เครื่อง” ระบบจดวันเวลาให้อัตโนมัติ</p></div>'
         :'<div class="full"><p class="note">บันทึกลูกค้าก่อน แล้วกด “แก้ไข” เพื่อเพิ่มสถานที่ เครื่อง และหมึกสำรอง</p></div>');
   }else if(kind==="part"){
     var mo=db.machines.slice().sort(function(a,b){return cmpTh(a.code,b.code)}).map(function(m){return '<option value="'+m.id+'">'+esc(machLabel(m))+'</option>'}).join("");
-    body='<div><label for="ff1">รหัสอะไหล่ *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>'+
+    body='<div><label for="ff1">รหัสอะไหล่ *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>สแกน</button></div></div>'+
       '<div><label for="ff2">ประเภทอะไหล่</label><input type="text" id="ff2" list="typeList" autocomplete="off"></div>'+
       '<div class="full"><label for="ff4">ติดตั้งอยู่ที่เครื่อง</label><select id="ff4"><option value="">— ยังไม่ได้ติดตั้ง —</option>'+mo+'</select><p class="note">อะไหล่ 1 ตัวติดตั้งได้ครั้งละ 1 เครื่อง ถ้าเปลี่ยนเครื่อง ระบบจะเก็บประวัติเครื่องเดิมไว้</p></div>'+
       (id?
         '<div class="full"><h3>เลขมิเตอร์</h3><div class="addrow"><input type="number" step="any" min="0" id="mtV" placeholder="เลขมิเตอร์" inputmode="decimal"><input type="text" id="mtN" placeholder="หมายเหตุ (ถ้ามี)" autocomplete="off"><button class="btn" id="mtAdd" type="button">บันทึกเลขมิเตอร์</button></div><div class="logbox" id="hMeter"></div></div>'+
         '<div class="full"><h3>อาการเสีย</h3><div class="addrow two"><input type="text" id="flT" placeholder="พิมพ์อาการเสีย" autocomplete="off"><button class="btn" id="flAdd" type="button">บันทึกอาการเสีย</button></div><div class="logbox" id="hFault"></div></div>'+
-        '<div class="full"><h3>ประวัติการติดตั้ง</h3><div class="logbox" id="hInst"></div></div>'
+        '<div class="full"><details class="hs"><summary>ประวัติการติดตั้ง</summary><div class="logbox" id="hInst"></div></details></div>'
        :'<div class="full"><p class="note">บันทึกอะไหล่ก่อน แล้วจึงเพิ่มเลขมิเตอร์และอาการเสียได้ (ระบบจดวันเวลาตามจริงให้อัตโนมัติ และการลบย้อนหลังต้องใช้รหัสผ่าน)</p></div>');
   }else{
     if(x) curParts(x).forEach(function(p){picked.add(p.id)});
@@ -1014,13 +1188,13 @@ function openForm(kind,id){
       return {id:p.id,label:p.code+(p.type?" · "+p.type:"")+other};
     });
     var co=db.customers.slice().sort(function(a,b){return cmpTh(a.name,b.name)}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
-    body='<div><label for="ff1">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย">📷 สแกน</button></div></div>'+
+    body='<div><label for="ff1">รหัสเครื่อง *</label><div class="withscan"><input type="text" id="ff1" autocomplete="off"><button class="btn scanbtn" type="button" data-scan="ff1" aria-label="สแกนบาร์โค้ด/QR จากรูป" title="สแกนจากรูปถ่าย"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>สแกน</button></div></div>'+
       '<div><label for="ff5">รุ่นเครื่อง</label><input type="text" id="ff5" autocomplete="off"></div>'+
       '<div class="full"><label for="ff3">ลูกค้า</label><select id="ff3"><option value="">— ยังไม่ระบุ —</option>'+co+'</select><p class="note">ถ้าเปลี่ยนลูกค้า ระบบจะเก็บประวัติลูกค้าเดิมไว้</p></div>'+
       '<div class="full"><label for="ff2">สถานที่ติดตั้ง</label><select id="ff2"></select><input type="text" id="ff2New" autocomplete="off" placeholder="ชื่อสถานที่ใหม่" aria-label="ชื่อสถานที่ใหม่" style="display:none;margin-top:8px"><p class="note" id="ff2Old"></p></div>'+
       pickerHtml("pk","อะไหล่ที่ใส่อยู่ในเครื่องนี้ตอนนี้",po)+
       (id?'<div class="full"><p class="note">ติ๊กอะไหล่ตัวใหม่ได้เลย ถ้ามีตัวเดิมประเภทเดียวกันใส่อยู่ ระบบจะถอดตัวเดิมให้และให้กรอกอาการเสีย</p></div>':"")+
-      (id?'<div class="full"><h3>ประวัติลูกค้าของเครื่อง</h3><div class="logbox" id="hCust"></div></div><div class="full"><h3>ประวัติอะไหล่ที่เคยใส่</h3><div class="logbox" id="hPart"></div></div><div class="full"><h3>ประวัติการบริการ</h3><div class="logbox" id="hSv"></div></div>':"");
+      (id?'<div class="full"><details class="hs"><summary>ประวัติลูกค้าของเครื่อง</summary><div class="logbox" id="hCust"></div></details></div><div class="full"><details class="hs"><summary>ประวัติอะไหล่ที่เคยใส่</summary><div class="logbox" id="hPart"></div></details></div><div class="full"><details class="hs"><summary>ประวัติการบริการ</summary><div class="logbox" id="hSv"></div></details></div>':"");
   }
   $("formBody").innerHTML=body;
   if(kind==="cust"){$("ff1").value=x?x.name:""}
@@ -1428,20 +1602,20 @@ function readFile(input,cb){
 /* ---------- events ---------- */
 /* เบราว์เซอร์ที่เคยจำลิงก์ /exec เป็นชื่อผู้ใช้ไว้ อาจเติมลิงก์ลงช่องเหล่านี้เอง: ล้างทิ้ง */
 ["q","gName"].forEach(function(id){["input","change"].forEach(function(n){$(id).addEventListener(n,function(){if(/^\s*https:\/\/script\.google\.com\//i.test(this.value))this.value=""})})});
-$("q").addEventListener("input",render); $("q").addEventListener("change",render);
+$("q").addEventListener("input",render); /* วาดใหม่เฉพาะเมื่อคำค้นเปลี่ยนจริง: ถ้าวาดตอนช่องค้นหาเสียโฟกัส ปุ่มที่กำลังกดจะหายก่อนกดติด */
+$("q").addEventListener("change",function(){if(this.value!==drawnQ)render()});
 $("fFilter").addEventListener("change",render);
 $("tabs").addEventListener("click",function(e){
   var b=e.target.closest(".tab"); if(!b) return;
-  tab=b.dataset.t; $("fFilter").value=""; render();
+  tab=b.dataset.t; $("fFilter").value=""; render(); window.scrollTo(0,0);
 });
 $("list").addEventListener("click",function(e){
   var chip=e.target.closest(".chip");
   if(chip){openForm(chip.dataset.k,chip.dataset.id);return}
   var row=e.target.closest(".row[data-id]"), btn=e.target.closest("button[data-act]");
-  if(row&&btn) openItem(tab,row.dataset.id);
-});
-$("list").addEventListener("dblclick",function(e){
-  var row=e.target.closest(".row[data-id]"); if(row&&!e.target.closest("button")) openItem(tab,row.dataset.id);
+  if(btn&&btn.dataset.act==="clear"){$("q").value="";$("fFilter").value="";render();$("q").focus();return}
+  /* กดตรงไหนของรายการก็เปิดได้ ยกเว้นกำลังลากเลือกข้อความ */
+  if(row&&(btn||!String(window.getSelection()))) openItem(tab,row.dataset.id);
 });
 $("btnAdd").onclick=function(){if(tab==="svc")openSv();else openForm(tab)};
 $("btnSave").onclick=saveForm;
@@ -1499,25 +1673,29 @@ function openSv(){
 }
 function drawSv(){
   build();
-  var co=db.customers.slice().sort(function(a,b){return cmpTh(a.name,b.name)}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
   $("svBody").innerHTML=
-    '<div class="svh"><div><h2 style="margin:0">รายงานการบริการ</h2><div class="note">กด “บันทึก” เมื่อกรอกเสร็จ ระบบจึงจะปรับข้อมูลเครื่อง/อะไหล่ตามที่เลือกไว้</div></div><div class="svcode">'+esc(sv.code)+'</div></div>'+
-    '<div class="svsec"><h3>1. ลูกค้า</h3><label for="svCustQ">ค้นหาชื่อลูกค้า</label><input type="text" id="svCustQ" autocomplete="off" placeholder="พิมพ์ชื่อลูกค้า แล้วเลือกจากรายการด้านล่าง (หรือกด Enter เลือกรายแรก)"><label for="svCust" style="margin-top:10px">เลือกลูกค้า</label><select id="svCust" aria-label="ลูกค้า"></select><p class="note" id="svCustCnt"></p><div id="svCustInfo"></div></div>'+
-    '<div class="svsec"><h3>2. เครื่อง</h3><div id="svMachBox"></div><div id="svInkBox"></div></div>'+
-    '<div class="svsec"><h3>3. มิเตอร์ของการบริการนี้ (ผูกกับ '+esc(sv.code)+')</h3><div class="fgrid"><div><label for="svMeter">เลขมิเตอร์เครื่อง ณ วันตรวจเช็ค *</label><input type="number" step="any" min="0" id="svMeter" inputmode="decimal"></div>'+
-      '<div class="full"><label for="svNote">หมายเหตุ / ผลการตรวจเช็ค</label><textarea id="svNote" rows="2"></textarea></div></div></div>'+
-    '<div class="svsec"><h3>4. อะไหล่ในเครื่อง</h3><div id="svParts"></div></div>'+
+    '<div class="svh"><div><h2 style="margin:0">เขียนรายงานบริการ</h2><div class="note">ทำทีละขั้น แล้วกด “บันทึก” ข้อมูลเครื่องและอะไหล่จะเปลี่ยนหลังกดบันทึก</div></div><div class="svcode">'+esc(sv.code)+'</div></div>'+
+    '<div class="svsec" id="svS1"><h3 class="step"><i>1</i>เลือกลูกค้า</h3><div id="svCustPicked"></div><div id="svCustFind"><input type="text" id="svCustQ" autocomplete="off" aria-label="ค้นหาชื่อลูกค้า" placeholder="พิมพ์ชื่อลูกค้า"><p class="note" id="svCustCnt" role="status"></p><div class="opts2" id="svCustList"></div></div></div>'+
+    '<div class="svsec" id="svS2"><h3 class="step"><i>2</i>เลือกเครื่อง</h3><div id="svMachBox"></div><div id="svInkBox"></div></div>'+
+    '<div class="svsec" id="svS3"><h3 class="step"><i>3</i>จดเลขมิเตอร์</h3><div class="fgrid"><div><label for="svMeter">เลขมิเตอร์บนเครื่องวันนี้ *</label><input type="number" step="any" min="0" id="svMeter" inputmode="decimal"></div>'+
+      '<div class="full"><label for="svNote">หมายเหตุ / ผลการตรวจเช็ค</label><textarea id="svNote" rows="2" placeholder="เช่น ทำความสะอาดเครื่อง ทดสอบพิมพ์แล้วปกติ"></textarea></div></div></div>'+
+    '<div class="svsec" id="svS4"><h3 class="step"><i>4</i>ตรวจอะไหล่ในเครื่อง</h3><div id="svParts"></div></div>'+
     '<div class="err" id="svErr" role="alert"></div>'+
     '<div class="actions"><button class="btn" id="svClose" type="button">ยกเลิก</button><div class="r"><button class="btn" id="svPdf" type="button">ส่งออก PDF (A4)</button><button class="btn primary" id="svSave" type="button">บันทึก</button></div></div>';
   $("svMeter").value=sv.meter; $("svNote").value=sv.note;
-  svCustFill();
-  $("svCust").onchange=function(){svPickCust(this.value)};
+  svCustOpen=false; svCustFill();
   $("svCustQ").oninput=svCustFill;
   $("svMeter").oninput=function(){syncSv();drawSvParts()};
   $("svNote").oninput=syncSv;
   $("svClose").onclick=function(){$("dlgSv").close()};
   $("svSave").onclick=saveSv; $("svPdf").onclick=printDraft;
-  drawSvCust(); drawSvMach(); drawSvParts();
+  drawSvMach(); drawSvParts();
+}
+/* สีและเครื่องหมายถูกของแต่ละขั้น */
+function svSteps(){
+  if(!$("svS1")||!sv) return;
+  var A=numOrNull(sv.meter), c=!!sv.customerId, m=!!sv.machineId, n=A!=null&&A>=0;
+  [["svS1",c,false],["svS2",m,!c],["svS3",n,!m],["svS4",m&&n,!m]].forEach(function(x){$(x[0]).className="svsec"+(x[1]?" done":x[2]?" wait":"")});
 }
 /* สถานที่ของรายงานนี้: เครื่องที่มาแทนใช้ที่เดิมของเครื่องเก่า ; ถ้าเดิมไม่มีเครื่อง ใช้ที่ที่เลือกตอนกำหนดเครื่อง */
 function svSite(){
@@ -1531,11 +1709,12 @@ function drawSvMachBox(){
   var m=L.mach[sv.machineId], changed=sv.machineId!==sv.origMachineId, h="";
   var ms=curMachines(c).sort(function(a,b){return cmpTh(a.code,b.code)});
   if(!changed){
-    h+='<select id="svMach" aria-label="เครื่อง"><option value="">— เลือกเครื่องของลูกค้า —</option>'+ms.map(function(x){
-      return '<option value="'+x.id+'"'+(x.id===sv.machineId?' selected':'')+'>'+esc(x.code+(x.model?" · "+x.model:"")+(x.site?" · "+x.site:""))+'</option>'}).join("")+'</select>';
-    if(!ms.length) h+='<p class="note">ลูกค้ารายนี้ยังไม่มีเครื่อง ใช้ปุ่ม “กำหนดเครื่อง” เพื่อเลือกเครื่องจากระบบ</p>';
+    h+=ms.length?'<div class="opts2" style="margin-top:0" role="group" aria-label="เครื่องของลูกค้า">'+ms.map(function(x){
+      var on=x.id===sv.machineId;
+      return '<button class="opt'+(on?' on':'')+'" type="button" data-svm="'+x.id+'" aria-pressed="'+on+'">'+ic(on?"check":"mach")+'<span><b>'+esc(x.code)+'</b><small>'+(esc([x.model,x.site].filter(Boolean).join(" · "))||"ไม่ระบุรุ่น")+'</small></span></button>'}).join("")+'</div>':'';
+    if(!ms.length) h+='<p class="note">ลูกค้ารายนี้ยังไม่มีเครื่อง กด “กำหนดเครื่อง” เพื่อเลือกหรือเพิ่มเครื่อง</p>';
   }
-  if(m){
+  if(m&&changed){
     h+='<div class="mcard"><div><small>รหัสเครื่อง</small><b>'+esc(m.code)+'</b></div><div><small>รุ่นเครื่อง</small><b>'+(m.model?esc(m.model):'-')+'</b></div><div><small>สถานที่ติดตั้ง</small><b>'+(esc(svSite())||'-')+'</b></div></div>';
   }
   if(changed&&m){
@@ -1543,9 +1722,8 @@ function drawSvMachBox(){
     h+='<div class="banner">'+(om?'เปลี่ยนเครื่อง: <b>'+esc(om.code)+'</b> → <b>'+esc(m.code)+'</b> · เมื่อกดบันทึก เครื่อง <b>'+esc(om.code)+'</b> จะถูกเปลี่ยนเป็น “ยังไม่ระบุลูกค้า”'+(om.site?' และเครื่อง <b>'+esc(m.code)+'</b> จะใช้สถานที่ <b>'+esc(om.site)+'</b> แทน':''):'กำหนดเครื่อง <b>'+esc(m.code)+'</b> ให้ลูกค้ารายนี้')+
       (oc&&oc.id!==c.id?' · เครื่อง '+esc(m.code)+' เดิมอยู่กับลูกค้า <b>'+esc(oc.name)+'</b> จะถูกย้ายมาลูกค้ารายนี้':'')+'</div>';
   }
-  h+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-svmach="change">'+(m?'เปลี่ยนเครื่อง':'กำหนดเครื่อง')+'</button>'+(changed?'<button class="btn small" type="button" data-svmach="undo">ยกเลิกการเปลี่ยนเครื่อง</button>':'')+'</div>';
+  h+='<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-svmach="change">'+(m?'นำเครื่องอื่นมาเปลี่ยนแทน':'กำหนดเครื่อง')+'</button>'+(changed?'<button class="btn small" type="button" data-svmach="undo">ยกเลิกการเปลี่ยนเครื่อง</button>':'')+'</div>';
   box.innerHTML=h;
-  if($("svMach")) $("svMach").onchange=function(){syncSv();sv.machineId=sv.origMachineId=this.value;sv.swaps={};build();drawSvMach();drawSvParts()};
 }
 function svRows(){
   var A=numOrNull(sv.meter), sub=function(b){return A!=null&&b!=null?A-b:null};
@@ -1565,26 +1743,27 @@ function svRows(){
     return old;
   });
 }
-function eqHtml(A,B,R){
-  function bx(l,v,c){return '<div class="bx'+(c?' '+c:'')+'"><small>'+l+'</small><b>'+(v==null?'—':esc(fnum(v)))+'</b></div>'}
-  return '<div class="eq">'+bx("มิเตอร์บริการ (A)",A)+'<span class="op">−</span>'+bx("มิเตอร์อะไหล่ (B)",B)+'<span class="op">=</span>'+bx("ผลลัพธ์ (A − B)",R,"res"+(R!=null&&R<0?" neg":""))+'</div>';
+/* A = เลขมิเตอร์ของการบริการ, B = เลขมิเตอร์ของอะไหล่ */
+function usedHtml(A,B,R){
+  if(R==null) return '';
+  return '<div class="used'+(R<0?' neg':'')+'"><span>ใช้งานไปแล้ว</span><b>'+esc(fnum(R))+'</b><small>คิดจาก '+esc(fnum(A))+' − '+esc(fnum(B))+'</small>'+(R<0?'<span class="bad">เลขมิเตอร์เครื่องน้อยกว่าของอะไหล่ ลองตรวจเลขอีกครั้ง</span>':'')+'</div>';
 }
 function drawSvParts(){
-  var box=$("svParts"); if(!box||!sv) return;
+  var box=$("svParts"); if(!box||!sv) return; svSteps();
   var rows=svRows(), A=numOrNull(sv.meter);
   if(!rows){box.innerHTML='<p class="note">เลือกลูกค้าและเครื่องเพื่อดูอะไหล่ในเครื่อง</p>';return}
   if(!rows.length){box.innerHTML='<p class="note">เครื่องนี้ยังไม่มีอะไหล่ที่ติดตั้งอยู่</p>';return}
-  box.innerHTML=(A==null?'<p class="note">กรอกเลขมิเตอร์ของการบริการ (ช่องด้านบน) เพื่อคำนวณผลลัพธ์</p>':"")+rows.map(function(r){
+  box.innerHTML=(A==null?'<p class="note">กรอกเลขมิเตอร์ด้านบน เพื่อดูว่าอะไหล่แต่ละชิ้นใช้งานไปแล้วเท่าไร</p>':"")+rows.map(function(r){
     var p=r.part;
     var btn=sv.locked?'':r.isNew?'<button class="btn small" type="button" data-svundo="'+r.replaced.part.id+'">ยกเลิกการเปลี่ยน</button>':'<button class="btn small" type="button" data-svsw="'+p.id+'">เปลี่ยนอะไหล่</button>';
     var info=r.isNew?'ติดตั้งใหม่ในรายงานนี้ ณ มิเตอร์ '+(A!=null?esc(fnum(A)):'—')
-      :(r.meter!=null?'มิเตอร์ที่ติดตั้งล่าสุด: <b>'+esc(fnum(r.meter))+'</b> · '+esc(fdt(r.meterTs)):'ยังไม่มีเลขมิเตอร์ของอะไหล่ตัวนี้');
+      :(r.meter!=null?'เลขมิเตอร์อะไหล่ล่าสุด <b>'+esc(fnum(r.meter))+'</b> · '+esc(fdt(r.meterTs)):'ยังไม่มีเลขมิเตอร์ของอะไหล่ตัวนี้');
     var old=r.isNew?'<div class="oldline">ตัวเก่า: <b>'+esc(r.replaced.part.code)+'</b> ('+esc(r.replaced.part.type||"-")+') · '+
       (r.replaced.meter!=null?'มิเตอร์ '+esc(fnum(r.replaced.meter)):'ไม่มีเลขมิเตอร์')+(r.replaced.result!=null?' · ใช้งานมา <b>'+esc(fnum(r.replaced.result))+'</b>':'')+
       (r.replaced.fault?' · อาการเสีย: '+esc(r.replaced.fault):'')+' · จะถูกถอดออก (เปลี่ยนเป็น “ยังไม่ได้ติดตั้ง”)</div>'+
       (sv.edit?'<label style="margin-top:8px">อาการเสียของ '+esc(r.replaced.part.code)+'<input type="text" autocomplete="off" data-svfault="'+r.replaced.part.id+'" value="'+esc(r.replaced.fault||"")+'"></label>':''):'';
     return '<div class="prow'+(r.isNew?' new':'')+'"><div class="top"><div><b>'+esc(p.code)+'</b> <span class="sub">'+esc(p.type||"")+'</span>'+(r.isNew?' <span class="tag-new">เปลี่ยนใหม่</span>':'')+'</div><div>'+btn+'</div></div>'+
-      '<div class="sub" style="margin-bottom:6px">'+info+'</div>'+eqHtml(A,r.meter,r.result)+old+'</div>';
+      '<div class="sub" style="margin-bottom:6px">'+info+'</div>'+(r.isNew?'':usedHtml(A,r.meter,r.result))+old+'</div>';
   }).join("");
 }
 
@@ -1697,7 +1876,7 @@ function saveSv(){
 }
 function openSvView(id){
   var r=db.reports.find(function(x){return x.id===id}); if(!r) return;
-  sv=null; svViewId=id;
+  var top=!!sv||!$("dlgSv").open; sv=null; svViewId=id;
   var sg=r.signs||{}, sb=function(w){return '<button class="btn'+(sg[w]?'':' primary')+'" type="button" data-sign="'+w+'">'+(sg[w]?'เซ็นใหม่: ':'เพิ่มลายเซ็น')+SIGN_WHO[w]+'</button>'};
   $("svBody").innerHTML='<div class="svviewbar note">รายงานที่บันทึกแล้ว · ข้อมูลในรายงานเป็นภาพ ณ วันที่บันทึก'+(isTmp(r.code)?'<br><b>เลขชั่วคราว</b> จะเปลี่ยนเป็นเลข Sv ให้เองเมื่อซิงก์เสร็จ':'')+'</div>'+reportHtml(r.code,r.ts,r.snap,r)+
     '<div class="svsign">'+sb("prov")+sb("recv")+'</div>'+
@@ -1708,6 +1887,7 @@ function openSvView(id){
   $("svvEdit").onclick=function(){openSvEdit(r.id)};
   $("svBody").querySelectorAll("[data-sign]").forEach(function(b){b.onclick=function(){openSign(r.id,b.dataset.sign)}});
   if(!$("dlgSv").open) $("dlgSv").showModal();
+  if(top) $("svBody").scrollTop=0; /* เปิดมาเห็นหัวรายงานก่อน ไม่เลื่อนลงไปที่ปุ่มเซ็น */
 }
 
 /* ข้อมูลเปลี่ยนจากการซิงก์: วาดหน้าที่เปิดดูอยู่ใหม่ */
@@ -1792,13 +1972,13 @@ function openSvEdit(id){
   (r.snap.rows||[]).forEach(function(x,i){if(x.replaced)sv.faults["r"+i]=x.replaced.fault||""});
   var sn=r.snap, signed=r.signs&&(r.signs.prov||r.signs.recv);
   $("svBody").innerHTML=
-    '<div class="svh"><div><h2 style="margin:0">แก้ไขรายงานการบริการ</h2><div class="note">วันที่ของรายงานคงเดิม และจะแสดงวันที่แก้ไขล่าสุดกำกับไว้</div></div><div class="strong" id="svECode">'+esc(r.code)+'</div></div>'+
+    '<div class="svh"><div><h2 style="margin:0">แก้ไขรายงานบริการ</h2><div class="note">วันที่ของรายงานคงเดิม และจะแสดงวันที่แก้ไขล่าสุดกำกับไว้</div></div><div class="strong" id="svECode">'+esc(r.code)+'</div></div>'+
     (signed?'<div class="banner">รายงานนี้มีลายเซ็นแล้ว ลายเซ็นเดิมจะยังอยู่หลังแก้ไข ถ้าแก้ข้อมูลสำคัญควรให้เซ็นใหม่</div>':'')+
-    '<div class="svsec"><h3>1. ลูกค้าและเครื่อง</h3><div class="kv"><span>ลูกค้า</span><b>'+esc(sn.customer.name)+'</b></div><div class="kv"><span>เครื่อง</span><b>'+esc([sn.machine&&sn.machine.code,sn.machine&&sn.machine.model,sn.machine&&sn.machine.site].filter(Boolean).join(" · "))+'</b></div><p class="note">ถ้าเลือกลูกค้าหรือเครื่องผิด ให้ลบรายงานแล้วสร้างใหม่</p></div>'+
-    '<div class="svsec"><h3>2. หมึกสำรอง</h3><div id="svEInk"></div></div>'+
-    '<div class="svsec"><h3>3. มิเตอร์และหมายเหตุ</h3><div class="fgrid"><div><label for="svMeter">เลขมิเตอร์เครื่อง ณ วันตรวจเช็ค *</label><input type="number" step="any" min="0" id="svMeter" inputmode="decimal"></div>'+
+    '<div class="svsec"><h3>ลูกค้าและเครื่อง</h3><div class="kv"><span>ลูกค้า</span><b>'+esc(sn.customer.name)+'</b></div><div class="kv"><span>เครื่อง</span><b>'+esc([sn.machine&&sn.machine.code,sn.machine&&sn.machine.model,sn.machine&&sn.machine.site].filter(Boolean).join(" · "))+'</b></div><p class="note">ถ้าเลือกลูกค้าหรือเครื่องผิด ให้ลบรายงานแล้วสร้างใหม่</p></div>'+
+    '<div class="svsec"><h3>หมึกสำรอง</h3><div id="svEInk"></div></div>'+
+    '<div class="svsec"><h3>เลขมิเตอร์และหมายเหตุ</h3><div class="fgrid"><div><label for="svMeter">เลขมิเตอร์เครื่อง ณ วันตรวจเช็ค *</label><input type="number" step="any" min="0" id="svMeter" inputmode="decimal"></div>'+
       '<div class="full"><label for="svNote">หมายเหตุ / ผลการตรวจเช็ค</label><textarea id="svNote" rows="2"></textarea></div></div></div>'+
-    '<div class="svsec"><h3>4. อะไหล่ในเครื่อง</h3>'+(sv.locked?'<p class="note">เครื่องหรืออะไหล่มีการเปลี่ยนแปลงหลังรายงานนี้แล้ว จึงแก้รายการเปลี่ยนอะไหล่ไม่ได้ แต่แก้หมึก มิเตอร์ หมายเหตุ และอาการเสียได้</p>':'')+'<div id="svParts"></div></div>'+
+    '<div class="svsec"><h3>อะไหล่ในเครื่อง</h3>'+(sv.locked?'<p class="note">เครื่องหรืออะไหล่มีการเปลี่ยนแปลงหลังรายงานนี้แล้ว จึงแก้รายการเปลี่ยนอะไหล่ไม่ได้ แต่แก้หมึก มิเตอร์ หมายเหตุ และอาการเสียได้</p>':'')+'<div id="svParts"></div></div>'+
     '<div class="err" id="svErr" role="alert"></div>'+
     '<div class="actions"><button class="btn" id="svClose" type="button">ยกเลิก</button><div class="r"><button class="btn primary" id="svSave" type="button">บันทึกการแก้ไข</button></div></div>';
   $("svMeter").value=sv.meter; $("svNote").value=sv.note;
@@ -1908,6 +2088,9 @@ function svHist(mid){
 $("svBody").addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b||!sv) return;
   if(b.dataset.svmach==="change") openSvMachDlg();
+  else if(b.dataset.svc) svPickCust(b.dataset.svc);
+  else if(b.dataset.svcopen){svCustOpen=true;$("svCustQ").value="";svCustFill();$("svCustQ").focus()}
+  else if(b.dataset.svm){if(b.dataset.svm===sv.machineId)return;syncSv();sv.machineId=sv.origMachineId=b.dataset.svm;sv.swaps={};build();drawSvMach();drawSvParts()}
   else if(b.dataset.svmach==="undo"){syncSv();sv.machineId=sv.origMachineId;sv.swaps={};build();drawSvMach();drawSvParts()}
   else if(b.dataset.svsw) openSvPartDlg(b.dataset.svsw);
   else if(b.dataset.svundo){delete sv.swaps[b.dataset.svundo];drawSvParts()}
@@ -1929,23 +2112,20 @@ function svCustMatches(){
     var n=c.name.toLowerCase(); return q.every(function(t){return n.indexOf(t)>-1});
   });
 }
+var svCustOpen=false; /* true = กด "เปลี่ยนลูกค้า" อยู่ ยังไม่ได้เลือกรายใหม่ */
 function svCustFill(){
-  var list=svCustMatches(), hasQ=$("svCustQ").value.trim()!=="";
-  if(sv.customerId&&!list.some(function(c){return c.id===sv.customerId})&&L.cust[sv.customerId]) list.unshift(L.cust[sv.customerId]);
-  $("svCust").innerHTML='<option value="">— เลือกลูกค้า —</option>'+list.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("");
-  $("svCust").value=sv.customerId;
-  $("svCustCnt").textContent=hasQ?(svCustMatches().length?"พบ "+svCustMatches().length+" จาก "+db.customers.length+" ราย · กด Enter เพื่อเลือกรายแรก":"ไม่พบลูกค้าที่ตรงกับคำค้น"):"";
+  var c=L.cust[sv.customerId], list=svCustMatches(), hasQ=$("svCustQ").value.trim()!=="", find=!c||svCustOpen;
+  $("svCustPicked").innerHTML=c?'<button class="opt on" type="button" data-svcopen="1">'+ic("cust")+'<span><b>'+esc(c.name)+'</b><small>'+(esc(sitesOf(c).join(" · "))||"ไม่ระบุสถานที่")+'</small></span><em>เปลี่ยนลูกค้า</em></button>':'';
+  $("svCustPicked").style.display=find?"none":""; $("svCustFind").style.display=find?"":"none";
+  $("svCustList").innerHTML=list.map(function(x){return '<button class="opt" type="button" data-svc="'+x.id+'">'+ic("cust")+'<span><b>'+esc(x.name)+'</b>'+(x.sites.length?'<small>'+esc(sitesOf(x).join(" · "))+'</small>':'')+'</span></button>'}).join("");
+  $("svCustCnt").textContent=!db.customers.length?"ยังไม่มีลูกค้า เพิ่มได้ที่หน้า “ลูกค้า”":!list.length?"ไม่พบลูกค้าชื่อนี้":hasQ?"พบ "+list.length+" ราย":"";
 }
 function svPickCust(id){
+  svCustOpen=false; if(id===sv.customerId){svCustFill();return}
   syncSv(); sv.customerId=id; sv.machineId=""; sv.origMachineId=""; sv.swaps={}; build();
   var c=L.cust[id];
   if(c){var ms=curMachines(c); if(ms.length===1){sv.machineId=sv.origMachineId=ms[0].id}}
-  svCustFill(); drawSvCust(); drawSvMach(); drawSvParts();
-}
-function drawSvCust(){
-  var c=L.cust[sv.customerId], box=$("svCustInfo");
-  if(!c){box.innerHTML='<p class="note">เลือกลูกค้าเพื่อดูสถานที่ติดตั้ง</p>';return}
-  box.innerHTML='<div class="kv"><span>สถานที่</span><b>'+(c.sites.length?esc(sitesOf(c).join(" · ")):'<span class="none">ไม่ระบุ</span>')+'</b></div>';
+  svCustFill(); drawSvMach(); drawSvParts();
 }
 /* หมึกสำรองเฉพาะสถานที่ที่เครื่องนี้ติดตั้ง */
 function drawSvInk(){
@@ -1961,7 +2141,7 @@ function drawSvInk(){
 function svInkAdd(){
   var err=pushInk(sv.customerId,svSite(),$("svInkM").value,$("svInkQ").value);
   if(err){$("svErr").textContent=err;return}
-  persist(); $("svErr").textContent=""; build(); drawSvCust(); drawSvInk(); render(); toast("เพิ่มหมึกสำรองแล้ว"); $("svInkM").focus();
+  persist(); $("svErr").textContent=""; build(); drawSvInk(); render(); toast("เพิ่มหมึกสำรองแล้ว"); $("svInkM").focus();
 }
 
 /* ---- shared: searchable select ---- */
@@ -2197,7 +2377,7 @@ function sameSheet(c,p){
   var a=JSON.parse(c.base||"{}"), b=JSON.parse(p.data);
   return ["customers","machines","parts"].some(function(k){var ids={};(a[k]||[]).forEach(function(x){ids[x.id]=1});return (b[k]||[]).some(function(x){return ids[x.id]})});
 }
-function syncNote(t){$("syncNote").textContent=t}
+function syncNote(t){var n=$("syncNote");n.textContent=t;n.className="sync"+(/^ซิงก์แล้ว/.test(t)?" ok":/^(ยังซิงก์|ซิงก์ไม่)/.test(t)?" warn":"")}
 function scheduleSync(){if(!session())return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
 function call(c,body){
   var ctl=new AbortController(), t=setTimeout(function(){ctl.abort()},30000);
@@ -2299,7 +2479,7 @@ function sync(){
       if(JSON.stringify(normalize(db))!==sent) again=true;
     });
   }).catch(function(e){
-    syncNote(e.server?"ซิงก์ไม่สำเร็จ: "+e.message:"ยังซิงก์ไม่ได้ (ออฟไลน์?) ข้อมูลเก็บไว้ในเครื่อง จะลองใหม่เอง");
+    syncNote(e.server?"ซิงก์ไม่สำเร็จ: "+e.message:"ยังซิงก์ไม่ได้ (ออฟไลน์?) ข้อมูลเก็บไว้ในเครื่องนี้แล้ว จะส่งให้เองเมื่อมีเน็ต");
   }).then(function(){syncBusy=false;if(again)scheduleSync()});
   function done(){syncNote("ซิงก์แล้ว "+new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}))}
 }
@@ -2351,15 +2531,17 @@ function pbk(pw,salt){
 function derive(name,pw){return pbk(pw,"datamtn:"+cleanName(name).toLowerCase())}
 function hasData(){var d=normalize(db);return Object.keys(emptyDb()).some(function(k){return d[k].length})}
 function counts(){return db.customers.length+" ลูกค้า, "+db.parts.length+" อะไหล่, "+db.machines.length+" เครื่อง, "+db.reports.length+" รายงาน"}
+function showPw(){$("gPw").type=$("gPw2").type=$("gShow").checked?"text":"password"}
+$("gShow").onchange=showPw;
 function gate(mode){
   var c=syncCfg(), known=!!(c&&c.url&&c.dev), setup=mode==="setup"; gMode=mode; gPend=null;
   $("gForm").hidden=false; $("gPick").hidden=true; $("gErr").textContent="";
   $("gTitle").textContent=setup?"ตั้งผู้ดูแลระบบ":"เข้าสู่ระบบ";
-  $("gNote").textContent=setup?"ใช้ครั้งแรกหลังอัป Code.gs หรือเมื่อลืมรหัสผ่านผู้ดูแล (ใส่ชื่อเดิมเพื่อตั้งรหัสใหม่)":known?"":"เครื่องนี้ยังไม่ได้ตั้งค่า ครั้งแรกต้องให้ผู้ดูแลระบบเข้าสู่ระบบก่อน";
+  $("gNote").textContent=setup?"ใช้ครั้งแรกหลังอัป Code.gs หรือเมื่อลืมรหัสผ่านผู้ดูแล (ใส่ชื่อเดิมเพื่อตั้งรหัสใหม่)":known?"ใช้ชื่อและรหัสผ่านที่ผู้ดูแลระบบตั้งให้":"เครื่องนี้ยังไม่ได้ตั้งค่า ครั้งแรกต้องให้ผู้ดูแลระบบเข้าสู่ระบบก่อน";
   $("gUrlRow").hidden=known||!!EXEC_URL; if(c&&c.url) $("gUrl").value=c.url;
   $("gKeyRow").hidden=$("gPw2Row").hidden=!setup;
   $("gPwL").textContent=setup?"รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)":"รหัสผ่าน";
-  ["gKey","gPw","gPw2"].forEach(function(id){$(id).value=""});
+  ["gKey","gPw","gPw2"].forEach(function(id){$(id).value=""}); $("gShow").checked=false; showPw();
   $("gPw").autocomplete=setup?"new-password":"current-password"; $("gOk").textContent=setup?"ตั้งผู้ดูแลระบบและเข้าใช้งาน":"เข้าสู่ระบบ"; $("gOk").disabled=false;
   $("gSwap").textContent=setup?"กลับไปหน้าเข้าสู่ระบบ":"ตั้งผู้ดูแลระบบคนแรก / ลืมรหัสผ่านผู้ดูแล";
   /* ข้อมูลที่มีอยู่ก่อนใช้ระบบ login ต้องสำรองออกได้เสมอ ส่วนเครื่องที่ตั้งค่าแล้วไม่ให้ดึงข้อมูลโดยไม่ login */
@@ -2376,7 +2558,7 @@ function lockApp(msg){
   $("gName").value=""; gate("login"); $("gMsg").textContent=msg||"";
 }
 function unlockApp(){
-  $("gMsg").textContent=""; $("gPw").value=$("gPw2").value=$("gKey").value="";
+  $("gMsg").textContent=""; $("gPw").value=$("gPw2").value=$("gKey").value=""; $("gShow").checked=false; showPw();
   document.body.classList.remove("locked"); showMe(); syncNote(""); render(); sync(); scheduleSync();
 }
 function gateSubmit(){
@@ -2425,7 +2607,14 @@ $("btnLogout").onclick=function(){
 };
 
 /* เมนูผู้ดูแลระบบ */
-$("btnAdmin").onclick=function(){if(isAdmin())$("dlgAdmin").showModal()};
+$("btnAdmin").onclick=function(){
+  if(!isAdmin()) return;
+  $("adCsvD").textContent="เฉพาะหน้าที่เปิดอยู่ตอนนี้: "+META[tab].label;
+  $("adImpD").textContent=tab==="svc"?"หน้ารายงานบริการนำเข้าไม่ได้ ให้เปิดหน้าอื่นก่อน":"เพิ่มข้อมูลจากไฟล์ลงหน้าที่เปิดอยู่: "+META[tab].label;
+  $("dlgAdmin").showModal();
+};
+$("btnHelp").onclick=function(){$("dlgHelp").showModal()};
+$("hpClose").onclick=function(){$("dlgHelp").close()};
 $("btnDelPw").onclick=openDelPw;
 $("dpOk").onclick=saveDelPw;
 $("dpClose").onclick=function(){$("dlgDelPw").close()};
