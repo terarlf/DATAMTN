@@ -497,7 +497,7 @@ body.locked .wrap{display:none}
   <div class="dlg">
     <h2>ใช้ข้อมูลร่วมกันหลายเครื่อง (Google Sheet)</h2>
     <label for="syUrl">ที่อยู่เว็บแอปที่เชื่อมต่ออยู่</label><input type="text" id="syUrl" readonly style="width:100%;min-height:42px;padding:8px 10px;border:1px solid #b9c3c9;border-radius:8px;font:inherit">
-    <p class="note" style="margin-top:8px">เครื่องใหม่: เปิดโปรแกรม ใส่ที่อยู่นี้ แล้วให้ผู้ดูแลระบบเข้าสู่ระบบครั้งแรก หลังจากนั้นช่างใช้ชื่อของตัวเองเข้าได้</p>
+    <p class="note" style="margin-top:8px">เครื่องใหม่: เปิดโปรแกรม แล้วให้ผู้ดูแลระบบเข้าสู่ระบบครั้งแรก หลังจากนั้นช่างใช้ชื่อของตัวเองเข้าได้</p>
     <div class="err" id="syErr" role="alert"></div>
     <div class="actions">
       <button class="btn danger" id="syOff" type="button">เลิกเชื่อมต่อเครื่องนี้</button>
@@ -2133,10 +2133,24 @@ $("scanFilePick").onchange=function(){var f=this.files&&this.files[0];this.value
 
 /* ---------- sync with Google Sheet (see Code.gs) ---------- */
 var SYNC="spareparts.sync", syncBusy=false, syncTimer=0;
+/* ที่อยู่เว็บแอปของ Google Sheet ที่ทุกเครื่องใช้ ถ้าลิงก์เปลี่ยน แก้บรรทัดนี้บรรทัดเดียวแล้วอัปไฟล์นี้ใหม่
+   ลิงก์นี้ใครเปิดดูโค้ดก็เห็นได้ แต่ดูหรือแก้ข้อมูลต้อง login ; ห้ามใส่รหัสลับ (SECRET) ในไฟล์นี้ */
+var EXEC_URL="https://script.google.com/macros/s/AKfycbyUsgZNaupm09oej3qN0YMdt2G2sTDzo5CkfeIvjHGKZ836XXgju-Wt9nf291mfjEkR/exec";
 /* cfg = {url,dev,token,me,rev,base} ; dev = เครื่องนี้ผู้ดูแลเคยตั้งค่าแล้ว, token/me = ผู้ใช้ที่เข้าอยู่ (ไม่มี = ต้อง login) ; base = ข้อมูลล่าสุดที่ตรงกับใน Sheet ใช้ดูว่าเครื่องนี้แก้อะไรไปบ้าง */
 function syncCfg(){return loadRaw(SYNC)}
 function session(){var c=syncCfg();return c&&c.token&&c.me?c:null}
 function saveCfg(c){localStorage.setItem(SYNC,JSON.stringify(c))}
+/* ลิงก์ใน EXEC_URL เปลี่ยน: เครื่องที่ตั้งค่าไว้แล้วย้ายตาม และต้อง login ใหม่ (moved = ยังไม่รู้ว่าเป็น Sheet เดิมหรือไม่ ดู gateSubmit) */
+function followUrl(){
+  var c=syncCfg(); if(!EXEC_URL||!c||!c.url||c.url===EXEC_URL) return;
+  c.url=EXEC_URL; c.moved=1; delete c.token; delete c.me; saveCfg(c);
+}
+/* Sheet เดิม = เลขรุ่นไม่ถอยหลัง และมีรายการที่เครื่องนี้เคยซิงก์ไว้ */
+function sameSheet(c,p){
+  if(!p.data||!(p.rev>=c.rev)) return false;
+  var a=JSON.parse(c.base||"{}"), b=JSON.parse(p.data);
+  return ["customers","machines","parts"].some(function(k){var ids={};(a[k]||[]).forEach(function(x){ids[x.id]=1});return (b[k]||[]).some(function(x){return ids[x.id]})});
+}
 function syncNote(t){$("syncNote").textContent=t}
 function scheduleSync(){if(!session())return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
 function call(c,body){
@@ -2293,7 +2307,7 @@ function gate(mode){
   $("gForm").hidden=false; $("gPick").hidden=true; $("gErr").textContent="";
   $("gTitle").textContent=setup?"ตั้งผู้ดูแลระบบ":"เข้าสู่ระบบ";
   $("gNote").textContent=setup?"ใช้ครั้งแรกหลังอัป Code.gs หรือเมื่อลืมรหัสผ่านผู้ดูแล (ใส่ชื่อเดิมเพื่อตั้งรหัสใหม่)":known?"":"เครื่องนี้ยังไม่ได้ตั้งค่า ครั้งแรกต้องให้ผู้ดูแลระบบเข้าสู่ระบบก่อน";
-  $("gUrlRow").hidden=known; if(c&&c.url) $("gUrl").value=c.url;
+  $("gUrlRow").hidden=known||!!EXEC_URL; if(c&&c.url) $("gUrl").value=c.url;
   $("gKeyRow").hidden=$("gPw2Row").hidden=!setup;
   $("gPwL").textContent=setup?"รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)":"รหัสผ่าน";
   ["gKey","gPw","gPw2"].forEach(function(id){$(id).value=""});
@@ -2318,7 +2332,7 @@ function unlockApp(){
 }
 function gateSubmit(){
   var c=syncCfg(), known=!!(c&&c.url&&c.dev), setup=gMode==="setup", err=$("gErr");
-  var url=known?c.url:$("gUrl").value.trim(), name=cleanName($("gName").value), pw=$("gPw").value;
+  var url=EXEC_URL||(known?c.url:$("gUrl").value.trim()), name=cleanName($("gName").value), pw=$("gPw").value;
   err.textContent="";
   if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){err.textContent="ที่อยู่ต้องขึ้นต้น https://script.google.com/ และลงท้าย /exec";return}
   if(setup&&!$("gKey").value){err.textContent="กรุณากรอกรหัสลับ (SECRET)";return}
@@ -2330,8 +2344,9 @@ function gateSubmit(){
     return call({url:url},{action:setup?"setup":"login",key:setup?$("gKey").value:undefined,name:name,pw:h,dev:c&&c.dev});
   }).then(function(r){
     var n={url:url,dev:r.dev,token:r.token,me:r.me};
-    if(c&&c.url===url&&c.base!=null&&c.rev){n.rev=c.rev;n.base=c.base;saveCfg(n);unlockApp();return} /* เคยเชื่อมต่อแล้ว: ที่แก้ค้างไว้จะรวมกับของ Sheet เอง */
+    var had=c&&c.url===url&&c.base!=null&&c.rev; if(had&&!c.moved){n.rev=c.rev;n.base=c.base;saveCfg(n);unlockApp();return} /* เคยเชื่อมต่อแล้ว: ที่แก้ค้างไว้จะรวมกับของ Sheet เอง */
     return call(n,{action:"pull",rev:-1}).then(function(p){
+      if(had&&sameSheet(c,p)){n.rev=c.rev;n.base=c.base;saveCfg(n);unlockApp();return}
       n.rev=p.rev; n.base="";
       if(p.rev===0){
         if(!hasData()){saveCfg(n);unlockApp();return}
@@ -2428,6 +2443,7 @@ else{
   db=old&&Array.isArray(old.customers)?migrate(old):emptyDb();
   persist();
 }
+followUrl();
 if(session()) unlockApp(); else lockApp("");
 /* เมื่อเปิดจากเว็บ (มือถือ): เก็บหน้าไว้ในเครื่อง เปิดได้แม้ไม่มีเน็ต */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(function(){});
