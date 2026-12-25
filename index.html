@@ -444,11 +444,24 @@ body.locked .wrap{display:none}
   </div>
 </dialog>
 
+<dialog id="dlgDelPw">
+  <div class="dlg">
+    <h2>พาสเวิร์ดลบรายการ</h2>
+    <p class="note" style="margin-bottom:4px">ใช้ยืนยันการลบลูกค้า อะไหล่ เครื่อง รายงาน เลขมิเตอร์ และอาการเสีย เปลี่ยนที่นี่แล้วมีผลกับทุกเครื่องหลังซิงก์</p>
+    <p class="note" id="dpNow" style="margin-bottom:12px"></p>
+    <div class="fgrid">
+      <div><label for="dpA">พาสใหม่ (อย่างน้อย 4 ตัว)</label><input type="text" class="mask" id="dpA" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div><label for="dpB">พาสใหม่อีกครั้ง</label><input type="text" class="mask" id="dpB" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </div>
+    <div class="err" id="dpErr" role="alert"></div>
+    <div class="actions"><button class="btn" id="dpClose" type="button">ปิด</button><div class="r"><button class="btn primary" id="dpOk" type="button">เปลี่ยนพาส</button></div></div>
+  </div>
+</dialog>
 <dialog id="dlgPass">
   <div class="dlg">
     <h2>ยืนยันการลบ</h2>
     <p class="note" id="pwInfo" style="margin-bottom:12px"></p>
-    <div class="fgrid"><div class="full"><label for="pwIn">รหัสผ่าน</label><input type="text" class="mask" id="pwIn" inputmode="numeric" autocomplete="off" spellcheck="false"></div></div>
+    <div class="fgrid"><div class="full"><label for="pwIn">รหัสผ่าน</label><input type="text" class="mask" id="pwIn" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
     <div class="err" id="pwErr" role="alert"></div>
     <div class="actions">
       <button class="btn" id="pwCancel" type="button">ยกเลิก</button>
@@ -469,6 +482,7 @@ body.locked .wrap{display:none}
       <button class="btn" type="button" id="btnImpCsv">นำเข้า CSV</button>
       <button class="btn" type="button" id="btnBackup">สำรองข้อมูล</button>
       <button class="btn" type="button" id="btnRestore">กู้คืน</button>
+      <button class="btn" type="button" id="btnDelPw">พาสเวิร์ดลบรายการ</button>
       <button class="btn" type="button" id="btnSync">ใช้หลายเครื่อง</button>
     </div>
     <div class="actions"><button class="btn" id="adClose" type="button">ปิด</button></div>
@@ -604,7 +618,7 @@ var $=function(id){return document.getElementById(id)};
 var db=emptyDb(), tab="cust", editing=null, picked=new Set(), memStore=null;
 
 function emptyDb(){return {customers:[],parts:[],machines:[],mc:[],mp:[],meters:[],faults:[],inks:[],reports:[]}}
-function normalize(d){var o=emptyDb();Object.keys(o).forEach(function(k){o[k]=Array.isArray(d[k])?d[k]:[]});o.svSeq=Number(d.svSeq)||0;return settle(o)}
+function normalize(d){var o=emptyDb();Object.keys(o).forEach(function(k){o[k]=Array.isArray(d[k])?d[k]:[]});o.svSeq=Number(d.svSeq)||0;if(d.delPw&&d.delPw.h)o.delPw=d.delPw;return settle(o)}
 
 /* ---------- สถานที่ของลูกค้า ----------
    customer.sites = รายชื่อสถานที่ ; machine.site และ ink.site = ชื่อสถานที่ในรายการนั้น ("" = ยังไม่ระบุ)
@@ -1160,19 +1174,51 @@ function skipSwap(){
   var multi=swap&&!swap.single; $("dlgSwap").close(); swap=null;
   if(multi) toast("ยังไม่ได้เปลี่ยนสถานะอะไหล่ตัวเก่า (ยังติดตั้งอยู่)");
 }
+/* พาสยืนยันการลบ: db.delPw={h,salt,ts} ตั้งจากเมนูผู้ดูแลระบบและซิงก์ไปทุกเครื่อง ; ยังไม่เคยตั้ง = DEL_PASS */
 var DEL_PASS="1234", delCtx=null;
+function delHash(pw,salt){return pbk(pw,"datamtn-del:"+salt)}
+function openPass(){
+  $("pwIn").value=""; $("pwErr").textContent=""; $("pwOk").disabled=false;
+  $("pwIn").inputMode=db.delPw?"text":"numeric"; /* พาสที่ตั้งเองอาจมีตัวอักษร */
+  $("dlgPass").showModal(); $("pwIn").focus();
+}
+function openDelPw(){
+  if(!isAdmin()) return;
+  $("dpA").value=$("dpB").value=$("dpErr").textContent=""; $("dpOk").disabled=false;
+  $("dpNow").textContent=db.delPw?"เปลี่ยนล่าสุด "+fdt(db.delPw.ts):"ตอนนี้ยังเป็นพาสเริ่มต้น "+DEL_PASS+" ควรเปลี่ยน";
+  $("dlgDelPw").showModal(); $("dpA").focus();
+}
+function saveDelPw(){
+  var a=$("dpA").value.trim(), err=$("dpErr"), salt=uid();
+  if($("dpOk").disabled) return;
+  if(a.length<4){err.textContent="พาสต้องยาวอย่างน้อย 4 ตัว";return}
+  if(a!==$("dpB").value.trim()){err.textContent="พาสสองช่องไม่ตรงกัน";return}
+  err.textContent=""; $("dpOk").disabled=true;
+  delHash(a,salt).then(function(h){
+    if(!$("dlgDelPw").open||!isAdmin()) return;
+    db.delPw={h:h,salt:salt,ts:Math.max(Date.now(),db.delPw?db.delPw.ts+1:0)};
+    persist(); $("dlgDelPw").close(); toast("เปลี่ยนพาสเวิร์ดลบรายการแล้ว");
+  }).catch(function(e){err.textContent=e.message}).then(function(){$("dpOk").disabled=false;$("dpA").value=$("dpB").value=""});
+}
 function askDelete(kind,id){
   var e=(kind==="meter"?db.meters:kind==="fault"?db.faults:db.reports).find(function(x){return x.id===id}); if(!e) return;
   var p=kind==="report"?null:db.parts.find(function(x){return x.id===e.partId});
   delCtx={kind:kind,id:id};
   $("pwInfo").textContent=(kind==="report"?"รายงานบริการ "+e.code:kind==="meter"?"เลขมิเตอร์ "+fnum(e.value)+(e.note?" ("+e.note+")":""):"อาการเสีย “"+e.text+"”")+" · "+fdt(e.ts)+(p?" · อะไหล่ "+p.code:"")+
     (kind==="report"?" — ลบเฉพาะตัวรายงาน (ไม่ย้อนการเปลี่ยนเครื่อง/อะไหล่ที่ทำไปแล้ว) และกู้คืนไม่ได้":" — ลบแล้วกู้คืนไม่ได้");
-  $("pwIn").value=""; $("pwErr").textContent="";
-  $("dlgPass").showModal(); $("pwIn").focus();
+  openPass();
 }
 function confirmDelete(){
-  if($("pwIn").value!==DEL_PASS){$("pwErr").textContent="รหัสผ่านไม่ถูกต้อง";$("pwIn").select();return}
-  var c=delCtx; if(!c) return;
+  var c=delCtx, v=$("pwIn").value.trim(), p=db.delPw;
+  if(!c||$("pwOk").disabled) return;
+  if(!p){passChecked(c,v===DEL_PASS);return}
+  $("pwOk").disabled=true; $("pwErr").textContent="";
+  delHash(v,p.salt).then(function(h){
+    $("pwOk").disabled=false; if(delCtx===c&&$("dlgPass").open) passChecked(c,h===p.h);
+  },function(e){$("pwOk").disabled=false;$("pwErr").textContent=e.message});
+}
+function passChecked(c,ok){
+  if(!ok){$("pwErr").textContent="รหัสผ่านไม่ถูกต้อง";$("pwIn").select();return}
   var whole=c.kind==="cust"||c.kind==="part"||c.kind==="mach";
   if(whole) deleteItem(c.kind,c.id);
   else if(c.kind==="meter") db.meters=db.meters.filter(function(x){return x.id!==c.id});
@@ -1254,8 +1300,7 @@ function askDeleteItem(){
     k==="part"?"ลบอะไหล่ “"+x.code+"” — ประวัติการติดตั้ง เลขมิเตอร์ และอาการเสียของอะไหล่ตัวนี้จะถูกลบด้วย":
     "ลบเครื่อง “"+x.code+"” — ประวัติลูกค้าและประวัติอะไหล่ของเครื่องนี้จะถูกลบด้วย (ตัวอะไหล่ไม่ถูกลบ)")+
     " และกู้คืนไม่ได้"+(syncCfg()?" · เครื่องอื่นที่ใช้ข้อมูลร่วมกันจะถูกลบตาม":"");
-  $("pwIn").value=""; $("pwErr").textContent="";
-  $("dlgPass").showModal(); $("pwIn").focus();
+  openPass();
 }
 function deleteItem(k,id){
   if(k==="cust"){
@@ -1365,13 +1410,14 @@ function importCsv(text){
   });
   persist(); render(); toast("นำเข้าแล้ว "+n+" แถว");
 }
-function backup(){download("สำรองฐานข้อมูลอะไหล่_"+stamp()+".json",JSON.stringify(Object.assign({v:3},db)),"application/json")}
+function backup(){download("สำรองฐานข้อมูลอะไหล่_"+stamp()+".json",JSON.stringify(Object.assign({v:3},db,{delPw:undefined})),"application/json")}
 function restore(text){
   try{
     var d=JSON.parse(text);
     if(!d||!Array.isArray(d.customers)||!Array.isArray(d.parts)||!Array.isArray(d.machines)) throw 0;
     if(!confirm("กู้คืนจะแทนที่ข้อมูลปัจจุบันทั้งหมด ต้องการดำเนินการต่อหรือไม่?")) return;
-    db=migrate(d); persist(); render(); toast("กู้คืนข้อมูลแล้ว");
+    var pw=db.delPw; db=migrate(d); delete db.delPw; if(pw) db.delPw=pw; /* พาสลบรายการไม่ย้อนตามไฟล์ */
+    persist(); render(); toast("กู้คืนข้อมูลแล้ว");
   }catch(e){toast("ไฟล์สำรองไม่ถูกต้อง")}
 }
 function readFile(input,cb){
@@ -2178,7 +2224,7 @@ function merge(base,local,remote){
     local[k].forEach(function(x){l[x.id]=x});
     function take(id,r){
       var x=l[id], ls=x?JSON.stringify(x):undefined, v=ls!==b[id]?x:r;
-      if(k==="customers"&&r&&v===x&&b[id]){ /* สองเครื่องแก้สถานที่ของลูกค้ารายเดียวกันพร้อมกัน: เก็บของทั้งคู่ */
+      if(k==="customers"&&r&&x&&v===x&&b[id]){ /* สองเครื่องแก้สถานที่ของลูกค้ารายเดียวกันพร้อมกัน: เก็บของทั้งคู่ */
         var bs=JSON.parse(b[id]).sites;
         v=Object.assign({},x,{sites:r.sites.filter(function(s){return x.sites.indexOf(s)>-1||bs.indexOf(s)<0}).concat(x.sites.filter(function(s){return r.sites.indexOf(s)<0&&bs.indexOf(s)<0}))});
       }
@@ -2188,6 +2234,8 @@ function merge(base,local,remote){
     local[k].forEach(function(x){if(!seen[x.id])take(x.id,undefined)});
   });
   out.svSeq=Math.max(local.svSeq||0,remote.svSeq||0);
+  /* พาสลบรายการ: ใช้อันที่ตั้งล่าสุด ; ฝั่งที่ไม่มี (หน้าเว็บรุ่นเก่าตัดทิ้ง) ไม่นับว่าเป็นการลบ */
+  out.delPw=[local.delPw,remote.delPw].filter(Boolean).sort(function(a,b){return b.ts-a.ts})[0];
   return out;
 }
 /* หลังรวม: อะไหล่/เครื่องหนึ่งต้องมีที่อยู่ปัจจุบันที่เดียว และรหัสรายงานต้องไม่ซ้ำ */
@@ -2284,7 +2332,7 @@ function keepMe(c){var n=syncCfg();if(n&&n.token===c.token)c.me=n.me}
 function sameMe(c,me){
   var n=syncCfg(); if(!n||n.token!==c.token||JSON.stringify(n.me)===JSON.stringify(me)) return;
   n.me=me; saveCfg(n); showMe();
-  if(me.role!=="admin") ["dlgAdmin","dlgUsers","dlgSync"].forEach(function(id){if($(id).open)$(id).close()});
+  if(me.role!=="admin") ["dlgAdmin","dlgUsers","dlgSync","dlgDelPw"].forEach(function(id){if($(id).open)$(id).close()});
 }
 function showMe(){
   var c=session(); if(!c) return;
@@ -2292,14 +2340,15 @@ function showMe(){
   $("whoTxt").textContent=c.me.name+" · "+ROLE[c.me.role];
 }
 function cleanName(s){return String(s||"").normalize("NFC").trim()}
-/* แปลงรหัสผ่านก่อนส่ง รหัสจริงจึงไม่ออกจากเครื่อง */
-function derive(name,pw){
+function pbk(pw,salt){
   var u=new TextEncoder(), S=window.crypto&&window.crypto.subtle;
-  if(!S) return Promise.reject(new Error("เบราว์เซอร์นี้ไม่รองรับการเข้าสู่ระบบ กรุณาใช้ Chrome, Edge หรือ Safari รุ่นใหม่"));
+  if(!S) return Promise.reject(new Error("เบราว์เซอร์นี้ไม่รองรับการเข้ารหัสผ่าน กรุณาใช้ Chrome, Edge หรือ Safari รุ่นใหม่"));
   return S.importKey("raw",u.encode(String(pw).normalize("NFC")),"PBKDF2",false,["deriveBits"]).then(function(k){
-    return S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:u.encode("datamtn:"+cleanName(name).toLowerCase()),iterations:200000},k,256);
+    return S.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:u.encode(salt),iterations:200000},k,256);
   }).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ("0"+x.toString(16)).slice(-2)}).join("")});
 }
+/* แปลงรหัสผ่านก่อนส่ง รหัสจริงจึงไม่ออกจากเครื่อง */
+function derive(name,pw){return pbk(pw,"datamtn:"+cleanName(name).toLowerCase())}
 function hasData(){var d=normalize(db);return Object.keys(emptyDb()).some(function(k){return d[k].length})}
 function counts(){return db.customers.length+" ลูกค้า, "+db.parts.length+" อะไหล่, "+db.machines.length+" เครื่อง, "+db.reports.length+" รายงาน"}
 function gate(mode){
@@ -2377,6 +2426,10 @@ $("btnLogout").onclick=function(){
 
 /* เมนูผู้ดูแลระบบ */
 $("btnAdmin").onclick=function(){if(isAdmin())$("dlgAdmin").showModal()};
+$("btnDelPw").onclick=openDelPw;
+$("dpOk").onclick=saveDelPw;
+$("dpClose").onclick=function(){$("dlgDelPw").close()};
+$("dlgDelPw").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();saveDelPw()}});
 $("adClose").onclick=function(){$("dlgAdmin").close()};
 $("adMenu").addEventListener("click",function(e){if(e.target.closest("button"))$("dlgAdmin").close()},true);
 var usEdit=null, usAll=[];
